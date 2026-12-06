@@ -3,39 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Theme Color -->
   <meta name="theme-color" content="#FCECEF">
-  <title>Threads by Anshika | Personalised Handmade Embroidery Gifts &amp; Keepsakes</title>
+
+  <!-- Website Title & SEO -->
+  <title>Threads by Anshika | Handmade Gifts</title>
+
+  <meta name="description" content="Personalised embroidery hoops and handmade keepsakes, crafted with love.">
+
+  <meta name="keywords" content="Threads by Anshika, handmade embroidery, personalised gifts, wedding hoops, birthday keepsakes, custom handmade gifts">
+
+  <!-- Open Graph / WhatsApp / Facebook Preview -->
+  <meta property="og:site_name" content="Threads by Anshika">
+  <meta property="og:title" content="Threads by Anshika | Handmade Gifts">
+  <meta property="og:description" content="Personalised embroidery hoops and handmade keepsakes, crafted with love.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://munendra5singh.github.io/threads-by-anshika/">
+
+  <meta property="og:image" content="https://munendra5singh.github.io/threads-by-anshika/images/whatsapp-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+
+  <!-- Twitter / X Preview -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Threads by Anshika | Handmade Gifts">
+  <meta name="twitter:description" content="Personalised embroidery hoops and handmade keepsakes, crafted with love.">
+  <meta name="twitter:image" content="https://munendra5singh.github.io/threads-by-anshika/images/whatsapp-preview.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon.png">
+
+  <!-- Theme Initialization: Light / Dark Mode -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('tba-theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        var prefersDark = window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        var theme = (saved === 'dark' || saved === 'light')
+          ? saved
+          : (prefersDark ? 'dark' : 'light');
+
         document.documentElement.setAttribute('data-theme', theme);
+
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#190F17' : '#FCECEF');
+
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            theme === 'dark' ? '#190F17' : '#FCECEF'
+          );
+        }
       } catch (e) {}
     })();
   </script>
-  <meta name="description" content="Discover Threads by Anshika — personalised handmade embroidery hoops, couple &amp; wedding keepsakes, photo memory frames, birthday hoops, and custom handcrafted gifts stitched with love.">
-  <meta name="keywords" content="Threads by Anshika, handmade embroidery hoop, personalised gifts, couple wedding hoop, photo embroidery frame, birthday keepsake, anniversary gift, custom handmade gift">
-  <meta property="og:site_name" content="Threads by Anshika">
-  <meta property="og:title" content="Threads by Anshika | Little Threads, Beautiful Memories.">
-  <meta property="og:description" content="Personalised handmade embroidery hoops and bespoke keepsakes stitched with love for birthdays, weddings, anniversaries, and cherished memories.">
-  <meta property="og:type" content="website">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Threads by Anshika | Little Threads, Beautiful Memories.">
-  <meta name="twitter:description" content="Personalised handmade embroidery hoops and bespoke keepsakes stitched with love for birthdays, weddings, anniversaries, and cherished memories.">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon.png">
-  <link rel="shortcut icon" type="image/png" href="images/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon.png">
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Main CSS -->
   <link rel="stylesheet" href="styles.css">
+
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
