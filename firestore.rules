@@ -1,0 +1,129 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Explicit authorized Admin UID allowlist
+    function isAllowlistedAdminUid() {
+      return request.auth.uid in [
+        'TZ3f7HvwxbdAJzOSKdd7fq808Gy1',
+        'mHa0vUDCG2bUYhegvnSYN26YKxl2'
+      ];
+    }
+
+    // Server-side Admin verification:
+    // 1. Authenticated via Firebase Auth.
+    // 2. Either an active Admin record exists at /admins/{uid} with role == 'admin'
+    //    (created ONLY via Firebase Console / Admin SDK), OR the UID is in the
+    //    explicit authorized-admin allowlist without being deactivated in /admins/{uid}.
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+        )
+        || (
+          isAllowlistedAdminUid()
+          && !exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        )
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Trusted Admin Role Registry (managed ONLY in Firebase Console)
+    // Self-registration or client-side admin creation is strictly blocked.
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create, update, delete: if false;
+    }
+
+    // Products Showcase Catalog
+    match /products/{productId} {
+      allow read: if isAdmin()
+        || (resource.data.status == 'published' && resource.data.visible == true);
+
+      allow create, update: if isAdmin()
+        && isValidString(request.resource.data.name, 1, 140)
+        && isValidString(request.resource.data.category, 1, 60)
+        && request.resource.data.status in ['published', 'draft']
+        && request.resource.data.visible is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // Product Categories
+    match /categories/{categoryId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+
+      allow create, update: if isAdmin()
+        && isValidString(request.resource.data.id, 1, 60)
+        && isValidString(request.resource.data.label, 1, 80)
+        && request.resource.data.visible is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // Gallery Photos & Videos
+    match /gallery/{itemId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+
+      allow create, update: if isAdmin()
+        && isValidString(request.resource.data.src, 1, 450000)
+        && request.resource.data.visible is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // Public Website Content & Settings (Hero, Announcements, Contacts, Socials, FAQs, Shipping)
+    match /websiteSettings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Customer Feedback & Testimonials
+    // Public visitors may submit feedback (strictly pending/unfeatured),
+    // and may ONLY read feedback approved by an authorized admin.
+    match /feedback/{feedbackId} {
+      allow read: if isAdmin() || resource.data.status == 'approved';
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'customerName',
+          'rating',
+          'message',
+          'status',
+          'featured',
+          'source',
+          'createdAt'
+        ])
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() <= 80
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && isValidString(request.resource.data.message, 5, 1200)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.featured == false
+        && request.resource.data.source == 'website-feedback'
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && request.resource.data.featured is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

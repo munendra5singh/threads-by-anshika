@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FCECEF">
+  <title>Admin Studio | Threads by Anshika</title>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Global Toast Notification -->
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ======================================================================
+       1. ADMIN AUTHENTICATION VIEW (Email/Password + Forgot Password)
+       ====================================================================== -->
+  <main class="auth-shell" id="admin-login-view">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-brand">
+        <span class="auth-logo-ring">
+          <img src="images/logo.jpeg" alt="Threads by Anshika logo" width="76" height="76">
+        </span>
+        <span class="auth-kicker">Boutique Content Studio</span>
+        <h1 id="auth-title">Threads by Anshika</h1>
+        <p class="auth-subtitle">Authorized Admin Sign-In Only</p>
+      </div>
+
+      <!-- Sign-In Form -->
+      <form class="auth-form" id="admin-login-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Admin Email</label>
+          <input id="login-email" type="email" autocomplete="email" required placeholder="anshika@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button class="password-toggle" id="toggle-password-btn" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <button class="text-link" id="open-forgot-btn" type="button">Forgot password?</button>
+        </div>
+
+        <p class="form-alert is-error" id="login-error" role="alert" hidden></p>
+
+        <button class="btn btn-primary btn-block" id="login-submit-btn" type="submit">
+          <span>Sign In to Admin Studio</span>
+        </button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form class="auth-form" id="admin-forgot-form" hidden novalidate>
+        <p class="forgot-copy">Enter your admin email address and Firebase will send a secure password reset link.</p>
+        <div class="form-group">
+          <label for="forgot-email">Admin Email</label>
+          <input id="forgot-email" type="email" autocomplete="email" required placeholder="anshika@example.com">
+        </div>
+
+        <p class="form-alert" id="forgot-feedback" role="status" hidden></p>
+
+        <div class="auth-actions-stack">
+          <button class="btn btn-primary btn-block" id="forgot-submit-btn" type="submit">Send Reset Link</button>
+          <button class="btn btn-outline btn-block" id="back-to-login-btn" type="button">Back to Sign In</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        <a class="text-link" href="./">&larr; Return to Live Website</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       2. PROTECTED ADMIN DASHBOARD SHELL (Hash-Routed Views)
+       ====================================================================== -->
+  <div class="admin-layout" id="admin-app-view" hidden>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="sidebar-brand">
+        <img src="images/logo.jpeg" alt="Threads by Anshika" width="46" height="46">
+        <div>
+          <strong>Threads by Anshika</strong>
+          <span>Admin CMS Studio</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="sidebar-link is-active" href="#dashboard" data-route="dashboard">
+          <span class="nav-ico" aria-hidden="true">&#9672;</span>
+          <span>Dashboard Overview</span>
+        </a>
+        <a class="sidebar-link" href="#products" data-route="products">
+          <span class="nav-ico" aria-hidden="true">&#10047;</span>
+          <span>Products Manager</span>
+        </a>
+        <a class="sidebar-link" href="#categories" data-route="categories">
+          <span class="nav-ico" aria-hidden="true">&#9783;</span>
+          <span>Categories Manager</span>
+        </a>
+        <a class="sidebar-link" href="#gallery" data-route="gallery">
+          <span class="nav-ico" aria-hidden="true">&#9635;</span>
+          <span>Gallery Manager</span>
+        </a>
+        <a class="sidebar-link" href="#feedback" data-route="feedback">
+          <span class="nav-ico" aria-hidden="true">&#9733;</span>
+          <span>Feedback Manager</span>
+          <span class="badge-pill is-draft" id="sidebar-feedback-badge" hidden style="margin-left:auto;">0</span>
+        </a>
+        <a class="sidebar-link" href="#homepage" data-route="homepage">
+          <span class="nav-ico" aria-hidden="true">&#10023;</span>
+          <span>Homepage Manager</span>
+        </a>
+        <a class="sidebar-link" href="#settings" data-route="settings">
+          <span class="nav-ico" aria-hidden="true">&#9881;</span>
+          <span>Website Settings</span>
+        </a>
+        <a class="sidebar-link" href="#profile" data-route="profile">
+          <span class="nav-ico" aria-hidden="true">&#9825;</span>
+          <span>Admin Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-pill">
+          <strong id="admin-user-name">Admin</strong>
+          <span id="admin-user-email"></span>
+        </div>
+        <a class="btn btn-outline btn-sm btn-block" href="./" target="_blank" rel="noopener noreferrer">View Live Website &#8599;</a>
+        <button class="btn btn-danger-soft btn-sm btn-block" id="admin-logout-btn" type="button">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu-btn" id="mobile-sidebar-btn" type="button" aria-label="Open admin menu" aria-expanded="false">&#9776;</button>
+        <div class="topbar-title-wrap">
+          <h2 id="admin-page-title">Dashboard</h2>
+          <p id="admin-page-subtitle">Overview of your handmade showcase catalogue</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" id="refresh-data-btn" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- SECTION: DASHBOARD -->
+        <section class="admin-view" id="view-dashboard" data-view="dashboard">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Total Products</span>
+              <strong class="kpi-value" id="kpi-products">0</strong>
+              <span class="kpi-meta" id="kpi-products-meta">0 published</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Categories</span>
+              <strong class="kpi-value" id="kpi-categories">0</strong>
+              <span class="kpi-meta" id="kpi-categories-meta">0 visible</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Gallery Media</span>
+              <strong class="kpi-value" id="kpi-gallery">0</strong>
+              <span class="kpi-meta" id="kpi-gallery-meta">0 featured</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Featured Products</span>
+              <strong class="kpi-value" id="kpi-featured">0</strong>
+              <span class="kpi-meta" id="kpi-bestsellers-meta">0 best sellers</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Customer Feedback</span>
+              <strong class="kpi-value" id="kpi-feedback">0</strong>
+              <span class="kpi-meta" id="kpi-feedback-meta">0 pending review</span>
+            </article>
+          </div>
+
+          <div class="dashboard-split">
+            <section class="panel-card">
+              <div class="panel-head">
+                <h3>Quick Management Actions</h3>
+              </div>
+              <div class="quick-actions-grid">
+                <button class="quick-action-btn" type="button" data-quick-action="add-product">+ Add New Product</button>
+                <button class="quick-action-btn" type="button" data-quick-action="add-category">+ Add New Category</button>
+                <button class="quick-action-btn" type="button" data-quick-action="upload-gallery">+ Upload Gallery Media</button>
+                <button class="quick-action-btn" type="button" data-quick-action="open-feedback">Feedback Manager</button>
+                <button class="quick-action-btn" type="button" data-quick-action="edit-homepage">Homepage Manager</button>
+                <button class="quick-action-btn" type="button" data-quick-action="edit-settings">Website Settings</button>
+                <button class="quick-action-btn" type="button" data-quick-action="open-profile">Admin Profile</button>
+              </div>
+
+              <div class="seed-box">
+                <div>
+                  <strong>Existing Website Content Sync</strong>
+                  <p id="migration-status-text">Automatically syncs all 11 products, 6 categories, 11 gallery photos + craft reel, homepage sections, logo &amp; contacts into Firestore without overwriting existing edits.</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="seed-firestore-btn" type="button">Verify &amp; Sync Content</button>
+              </div>
+
+              <div class="seed-box" style="margin-top: 12px;">
+                <div>
+                  <strong>Media Uploads on Firebase Spark Plan</strong>
+                  <p>If Cloud Storage is unavailable on the free Spark tier, uploaded photos automatically optimize inline into Firestore, or you can paste <code>images/...</code> repo paths or external HTTPS image URLs.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="panel-head">
+                <h3>Recently Added / Updated Products</h3>
+                <a class="text-link" href="#products">Manage All &rarr;</a>
+              </div>
+              <ul class="recent-list" id="dashboard-recent-products"></ul>
+            </section>
+          </div>
+        </section>
+
+        <!-- SECTION: PRODUCTS -->
+        <section class="admin-view" id="view-products" data-view="products" hidden>
+          <div class="toolbar-card">
+            <div class="toolbar-filters">
+              <input class="input-search" id="product-search" type="search" placeholder="Search products by name, tag, or description...">
+              <select id="product-filter-category" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="product-filter-status" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+                <option value="hidden">Hidden</option>
+                <option value="featured">Featured</option>
+                <option value="bestseller">Best Seller</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="add-product-btn" type="button">+ Add Product</button>
+          </div>
+
+          <div class="panel-card table-card">
+            <div class="products-admin-list" id="admin-products-list"></div>
+          </div>
+        </section>
+
+        <!-- SECTION: CATEGORIES -->
+        <section class="admin-view" id="view-categories" data-view="categories" hidden>
+          <div class="toolbar-card">
+            <p class="toolbar-note">Categories appear automatically in the customer showcase tabs in display order.</p>
+            <button class="btn btn-primary" id="add-category-btn" type="button">+ Add Category</button>
+          </div>
+
+          <div class="panel-card table-card">
+            <div class="products-admin-list" id="admin-categories-grid"></div>
+          </div>
+        </section>
+
+        <!-- SECTION: GALLERY -->
+        <section class="admin-view" id="view-gallery" data-view="gallery" hidden>
+          <div class="toolbar-card">
+            <div class="toolbar-filters">
+              <select id="gallery-filter-visibility" aria-label="Filter gallery items">
+                <option value="all">All Media</option>
+                <option value="visible">Visible</option>
+                <option value="hidden">Hidden</option>
+                <option value="featured">Featured</option>
+                <option value="video">Videos</option>
+              </select>
+            </div>
+            <div class="toolbar-btn-group">
+              <label class="btn btn-outline" for="gallery-bulk-upload">
+                <span>+ Bulk Upload Photos</span>
+                <input id="gallery-bulk-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+              </label>
+              <button class="btn btn-primary" id="add-gallery-btn" type="button">+ Add Gallery Item</button>
+            </div>
+          </div>
+
+          <div class="upload-progress-wrap" id="gallery-upload-progress" hidden>
+            <span id="gallery-upload-status">Uploading media...</span>
+            <div class="progress-bar"><div class="progress-fill" id="gallery-upload-fill"></div></div>
+          </div>
+
+          <div class="panel-card table-card">
+            <div class="products-admin-list" id="admin-gallery-grid"></div>
+          </div>
+        </section>
+
+        <!-- SECTION: FEEDBACK MANAGER -->
+        <section class="admin-view" id="view-feedback" data-view="feedback" hidden>
+          <div class="panel-card toolbar-card">
+            <div class="toolbar-filters">
+              <input id="feedback-search" type="search" placeholder="Search feedback by name or message...">
+              <select id="feedback-status-filter" aria-label="Filter feedback by approval status">
+                <option value="all">All Feedback</option>
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="featured">Featured Testimonials</option>
+              </select>
+              <select id="feedback-rating-filter" aria-label="Filter feedback by rating">
+                <option value="all">All Star Ratings</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars &amp; Below</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel-card table-card">
+            <div class="products-admin-list" id="admin-feedback-list"></div>
+          </div>
+        </section>
+
+        <!-- SECTION: HOMEPAGE MANAGER -->
+        <section class="admin-view" id="view-homepage" data-view="homepage" hidden>
+          <form class="content-editor-form" id="homepage-manager-form">
+            <div class="content-grid">
+              <section class="panel-card">
+                <h3>Hero Headline &amp; Announcements</h3>
+                <div class="form-group">
+                  <label for="ws-hero-eyebrow">Hero Script Eyebrow</label>
+                  <input id="ws-hero-eyebrow" type="text" placeholder="Stitched from the heart">
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ws-hero-line1">Headline Line 1</label>
+                    <input id="ws-hero-line1" type="text" placeholder="Little Threads,">
+                  </div>
+                  <div class="form-group">
+                    <label for="ws-hero-em">Headline Italic Line 2</label>
+                    <input id="ws-hero-em" type="text" placeholder="Beautiful Memories.">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ws-hero-desc">Hero Subtitle / Description</label>
+                  <textarea id="ws-hero-desc" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ws-announcements">Homepage Announcement Bar Items (one per line)</label>
+                  <textarea id="ws-announcements" rows="4" placeholder="HANDMADE WITH LOVE&#10;PERSONALISED EMBROIDERY KEEPSAKES"></textarea>
+                </div>
+              </section>
+
+              <section class="panel-card">
+                <h3>Hero Spotlight &amp; Secondary Card Images</h3>
+                <div class="form-group">
+                  <label for="ws-hero-main-img">Hero Main Image Path / URL</label>
+                  <input id="ws-hero-main-img" type="text">
+                  <div class="banner-preview-row">
+                    <img class="banner-preview-thumb" id="ws-hero-main-preview" src="images/photo-hoop.jpeg" alt="Hero main preview">
+                    <label class="btn btn-outline btn-xs upload-inline-btn">
+                      Upload Banner Image
+                      <input id="ws-hero-main-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                    </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ws-hero-sec-img">Hero Secondary Card Image</label>
+                  <input id="ws-hero-sec-img" type="text">
+                  <div class="banner-preview-row">
+                    <img class="banner-preview-thumb" id="ws-hero-sec-preview" src="images/birthday-hoop.jpeg" alt="Hero secondary preview">
+                    <label class="btn btn-outline btn-xs upload-inline-btn">
+                      Upload Secondary Image
+                      <input id="ws-hero-sec-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                    </label>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel-card">
+              <h3>Brand Story Promotional Section</h3>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="ws-story-kicker">Story Eyebrow</label>
+                  <input id="ws-story-kicker" type="text" placeholder="THE HEART BEHIND EVERY STITCH">
+                </div>
+                <div class="form-group">
+                  <label for="ws-story-quote">Brand Quote</label>
+                  <input id="ws-story-quote" type="text" placeholder="The finest gifts are the ones that hold a memory.">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="ws-story-title-1">Story Heading Line 1</label>
+                  <input id="ws-story-title-1" type="text" placeholder="Made by Hand.">
+                </div>
+                <div class="form-group">
+                  <label for="ws-story-title-2">Story Heading Line 2</label>
+                  <input id="ws-story-title-2" type="text" placeholder="Made From the Heart.">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="ws-story-intro">Story Introduction</label>
+                <textarea id="ws-story-intro" rows="2"></textarea>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Featured Products Spotlight</h3>
+              <p class="field-hint">Select which published creations receive the Featured badge on the homepage showcase.</p>
+              <div class="featured-picker-grid" id="ws-featured-picker"></div>
+            </section>
+
+            <div class="content-save-bar">
+              <button class="btn btn-primary btn-lg" id="homepage-save-btn" type="submit">Save Homepage Changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- SECTION: WEBSITE SETTINGS -->
+        <section class="admin-view" id="view-settings" data-view="settings" hidden>
+          <form class="content-editor-form" id="website-settings-form">
+            <div class="content-grid">
+              <section class="panel-card">
+                <h3>Logo, Brand Identity &amp; Footer</h3>
+                <div class="form-group">
+                  <label for="ws-logo-path">Website Logo Path / URL</label>
+                  <input id="ws-logo-path" type="text" placeholder="images/logo.jpeg">
+                  <div class="banner-preview-row">
+                    <img class="banner-preview-thumb" id="ws-logo-preview" src="images/logo.jpeg" alt="Website logo preview">
+                    <label class="btn btn-outline btn-xs upload-inline-btn">
+                      Upload / Change Logo
+                      <input id="ws-logo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                    </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ws-brand-name">Brand Name</label>
+                  <input id="ws-brand-name" type="text" required>
+                </div>
+                <div class="form-group">
+                  <label for="ws-brand-subtitle">Header Subtitle</label>
+                  <input id="ws-brand-subtitle" type="text">
+                </div>
+                <div class="form-group">
+                  <label for="ws-drawer-subtitle">Mobile Menu Subtitle</label>
+                  <input id="ws-drawer-subtitle" type="text" placeholder="MADE WITH LOVE">
+                </div>
+                <div class="form-group">
+                  <label for="ws-footer-tagline">Footer Tagline</label>
+                  <input id="ws-footer-tagline" type="text">
+                </div>
+              </section>
+
+              <section class="panel-card">
+                <h3>Contact &amp; Social Enquiry Channels</h3>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ws-wa-number">WhatsApp Number (digits only)</label>
+                    <input id="ws-wa-number" type="text" placeholder="917536808483">
+                  </div>
+                  <div class="form-group">
+                    <label for="ws-wa-display">WhatsApp Display</label>
+                    <input id="ws-wa-display" type="text" placeholder="+91 7536808483">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ws-wa-message">Default WhatsApp Greeting</label>
+                  <textarea id="ws-wa-message" rows="2"></textarea>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ws-ig-url">Instagram Profile URL</label>
+                    <input id="ws-ig-url" type="url">
+                  </div>
+                  <div class="form-group">
+                    <label for="ws-ig-display">Instagram Handle</label>
+                    <input id="ws-ig-display" type="text" placeholder="@handle">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ws-email">Contact Email Address</label>
+                  <input id="ws-email" type="email">
+                </div>
+              </section>
+
+              <section class="panel-card">
+                <h3>Shipping Information &amp; Editable FAQs</h3>
+                <div class="form-group">
+                  <label for="ws-ship-processing">Processing &amp; Crafting Time Note</label>
+                  <textarea id="ws-ship-processing" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ws-ship-preparation">Handmade Preparation Note</label>
+                  <textarea id="ws-ship-preparation" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ws-ship-packaging">Protective Packaging Note</label>
+                  <textarea id="ws-ship-packaging" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ws-ship-delivery">Shipping &amp; Delivery Arrangement Note</label>
+                  <textarea id="ws-ship-delivery" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ws-faqs-text">FAQs (one per line as Question :: Answer)</label>
+                  <textarea id="ws-faqs-text" rows="4" placeholder="What is Threads by Anshika? :: Handmade embroidery keepsake studio."></textarea>
+                </div>
+              </section>
+            </div>
+
+            <div class="content-save-bar">
+              <button class="btn btn-primary btn-lg" id="settings-save-btn" type="submit">Save Website Settings</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- SECTION: ADMIN PROFILE & LOGOUT -->
+        <section class="admin-view" id="view-profile" data-view="profile" hidden>
+          <div class="content-grid">
+            <section class="panel-card">
+              <h3>Authorized Admin Account</h3>
+              <div class="profile-meta-list">
+                <div class="profile-meta-row">
+                  <span>Display Role</span>
+                  <strong id="profile-name">Anshika (Admin)</strong>
+                </div>
+                <div class="profile-meta-row">
+                  <span>Signed-In Email</span>
+                  <strong id="profile-email">—</strong>
+                </div>
+                <div class="profile-meta-row">
+                  <span>Verified Firebase UID</span>
+                  <code id="profile-uid">—</code>
+                </div>
+                <div class="profile-meta-row">
+                  <span>Firebase Project ID</span>
+                  <code id="profile-project">threads-by-anshika</code>
+                </div>
+              </div>
+
+              <div class="profile-actions-row">
+                <button class="btn btn-outline" id="profile-reset-password-btn" type="button">Send Password Reset Email</button>
+                <button class="btn btn-danger-soft" id="profile-logout-btn" type="button">Log Out of Admin Studio</button>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Security &amp; Publishing Status</h3>
+              <p class="field-hint">
+                Admin writes are enforced server-side by Cloud Firestore &amp; Storage Security Rules for the authorized Admin UIDs (<code>TZ3f7HvwxbdAJzOSKdd7fq808Gy1</code> and <code>mHa0vUDCG2bUYhegvnSYN26YKxl2</code>). Customers browsing your public storefront never log in and can read only published items.
+              </p>
+              <div class="profile-actions-row">
+                <a class="btn btn-primary" href="./" target="_blank" rel="noopener noreferrer">Open Live Storefront &#8599;</a>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODALS: PRODUCT / CATEGORY / GALLERY EDITORS
+       ====================================================================== -->
+  <!-- Product Editor Modal -->
+  <div class="admin-modal" id="product-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="product-modal-title">
+    <div class="modal-backdrop" data-close-modal="product-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
+        <h3 id="product-modal-title">Add Product</h3>
+        <button class="modal-close" type="button" data-close-modal="product-modal" aria-label="Close">&times;</button>
+      </div>
+      <form class="modal-body" id="product-editor-form">
+        <input id="prod-original-id" type="hidden">
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prod-name">Product Name *</label>
+            <input id="prod-name" type="text" required placeholder="e.g., 3D Dress Birthday Keepsake Hoop">
+          </div>
+          <div class="form-group">
+            <label for="prod-id">Product ID / Slug *</label>
+            <input id="prod-id" type="text" required placeholder="e.g., birthday-keepsake-hoop">
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="prod-category">Category *</label>
+            <select id="prod-category" required></select>
+            <p class="cat-dropdown-feedback" id="prod-category-feedback" role="status" aria-live="polite" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="prod-price">Price (optional)</label>
+            <input id="prod-price" type="text" placeholder="e.g., ₹1,499 or Starting at ₹1,299">
+          </div>
+          <div class="form-group">
+            <label for="prod-order">Display Order</label>
+            <input id="prod-order" type="number" min="1" value="1">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prod-status">Publish Status</label>
+            <select id="prod-status">
+              <option value="published">Published</option>
+              <option value="draft">Draft (Hidden from public)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prod-occasion">Default Custom Order Occasion</label>
+            <input id="prod-occasion" type="text" placeholder="Birthday, Wedding, Anniversary...">
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <label class="check-pill"><input id="prod-visible" type="checkbox" checked> Visible on Website</label>
+          <label class="check-pill"><input id="prod-featured" type="checkbox"> Featured Product</label>
+          <label class="check-pill"><input id="prod-bestseller" type="checkbox"> Best Seller Badge</label>
+          <label class="check-pill"><input id="prod-available" type="checkbox" checked> Available (Made to Order)</label>
+        </div>
+
+        <div class="form-group">
+          <label for="prod-tags">Tags (comma separated)</label>
+          <input id="prod-tags" type="text" placeholder="birthday, floral, 3d-dress, personalized">
+        </div>
+
+        <div class="form-group">
+          <label for="prod-short-desc">Short Description *</label>
+          <textarea id="prod-short-desc" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="prod-full-desc">Full Description *</label>
+          <textarea id="prod-full-desc" rows="3" required></textarea>
+        </div>
+
+        <!-- Product Images Upload -->
+        <div class="media-upload-box">
+          <div class="media-upload-head">
+            <strong>Product Images</strong>
+            <label class="btn btn-outline btn-xs">
+              + Upload Images
+              <input id="prod-image-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="prod-main-image">Main Image URL / Path *</label>
+            <input id="prod-main-image" type="text" required placeholder="images/birthday-hoop.jpeg or uploaded URL">
+          </div>
+          <div class="form-group">
+            <label for="prod-extra-images">Additional Image URLs (one per line)</label>
+            <textarea id="prod-extra-images" rows="2"></textarea>
+          </div>
+          <div class="upload-progress-wrap" id="prod-upload-progress" hidden>
+            <span id="prod-upload-status">Uploading...</span>
+            <div class="progress-bar"><div class="progress-fill" id="prod-upload-fill"></div></div>
+          </div>
+          <div class="preview-strip" id="prod-image-previews"></div>
+        </div>
+
+        <details class="admin-details-box">
+          <summary>Personalisation &amp; Craft Details (Product Popup)</summary>
+          <div class="details-fields">
+            <div class="form-group">
+              <label for="prod-pers-name">Name Customisation</label>
+              <input id="prod-pers-name" type="text">
+            </div>
+            <div class="form-group">
+              <label for="prod-pers-dates">Special Dates</label>
+              <input id="prod-pers-dates" type="text">
+            </div>
+            <div class="form-group">
+              <label for="prod-pers-msg">Personal Messages</label>
+              <input id="prod-pers-msg" type="text">
+            </div>
+            <div class="form-group">
+              <label for="prod-pers-photo">Photograph Requirements</label>
+              <input id="prod-pers-photo" type="text">
+            </div>
+            <div class="form-group">
+              <label for="prod-pers-design">Design Preferences</label>
+              <input id="prod-pers-design" type="text">
+            </div>
+            <div class="form-group">
+              <label for="prod-craft-details">Craft Highlights (one per line)</label>
+              <textarea id="prod-craft-details" rows="3"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="product-modal">Cancel</button>
+          <button class="btn btn-primary" id="prod-save-btn" type="submit">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Editor Modal -->
+  <div class="admin-modal" id="category-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="category-modal-title">
+    <div class="modal-backdrop" data-close-modal="category-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="category-modal-title">Add Category</h3>
+        <button class="modal-close" type="button" data-close-modal="category-modal" aria-label="Close">&times;</button>
+      </div>
+      <form class="modal-body" id="category-editor-form">
+        <input id="cat-original-id" type="hidden">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cat-label">Category Name *</label>
+            <input id="cat-label" type="text" required placeholder="e.g., Baby Keepsakes">
+          </div>
+          <div class="form-group">
+            <label for="cat-id">Category ID *</label>
+            <input id="cat-id" type="text" required placeholder="e.g., baby">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cat-order">Display Order</label>
+            <input id="cat-order" type="number" min="0" value="1">
+          </div>
+          <div class="form-group check-align">
+            <label class="check-pill"><input id="cat-visible" type="checkbox" checked> Visible on Website</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cat-desc">Category Description</label>
+          <textarea id="cat-desc" rows="2"></textarea>
+        </div>
+        <div class="media-upload-box">
+          <div class="media-upload-head">
+            <strong>Category Cover Image</strong>
+            <label class="btn btn-outline btn-xs">
+              Upload Image
+              <input id="cat-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+          </div>
+          <input id="cat-image" type="text" placeholder="images/... or uploaded URL">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="category-modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gallery Item Editor Modal -->
+  <div class="admin-modal" id="gallery-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gallery-modal-title">
+    <div class="modal-backdrop" data-close-modal="gallery-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="gallery-modal-title">Add Gallery Media</h3>
+        <button class="modal-close" type="button" data-close-modal="gallery-modal" aria-label="Close">&times;</button>
+      </div>
+      <form class="modal-body" id="gallery-editor-form">
+        <input id="gal-id" type="hidden">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="gal-type">Media Type</label>
+            <select id="gal-type">
+              <option value="image">Photograph</option>
+              <option value="video">Video Reel (MP4/WebM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gal-order">Display Order</label>
+            <input id="gal-order" type="number" min="1" value="1">
+          </div>
+        </div>
+
+        <div class="media-upload-box">
+          <div class="media-upload-head">
+            <strong>Upload / Replace Media File</strong>
+            <label class="btn btn-outline btn-xs">
+              Choose File
+              <input id="gal-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" hidden>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="gal-src">Media URL / Path *</label>
+            <input id="gal-src" type="text" required placeholder="images/... or uploaded URL">
+          </div>
+          <div class="form-group" id="gal-poster-group" hidden>
+            <label for="gal-poster">Video Poster Image URL</label>
+            <input id="gal-poster" type="text" placeholder="images/gallery-video-poster.jpg">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="gal-title">Title *</label>
+            <input id="gal-title" type="text" required>
+          </div>
+          <div class="form-group">
+            <label for="gal-tag">Badge Tag</label>
+            <input id="gal-tag" type="text" placeholder="e.g., Wedding Keepsake">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="gal-category">Gallery Category</label>
+            <input id="gal-category" type="text" placeholder="e.g., wedding, birthday, photo">
+          </div>
+          <div class="form-group">
+            <label for="gal-product-id">Linked Product (for Lightbox CTA)</label>
+            <select id="gal-product-id">
+              <option value="">None</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="gal-desc">Description</label>
+          <textarea id="gal-desc" rows="2"></textarea>
+        </div>
+
+        <div class="form-group check-align">
+          <label class="check-pill"><input id="gal-visible" type="checkbox" checked> Visible on Website</label>
+          <label class="check-pill"><input id="gal-featured" type="checkbox"> Featured</label>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="gallery-modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Gallery Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Brand & Initial Fallback Data + Modular Firebase v13.5.1 Client -->
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/gallery-data.js"></script>
+  <script src="js/firebase-config.js?v=13.5.1"></script>
+  <script src="js/modules/utils.js"></script>
+  <script src="js/modules/firebase-client.js?v=13.5.1"></script>
+
+  <!-- Admin Panel Application Modules -->
+  <script src="js/admin/admin-storage.js?v=13.5.1"></script>
+  <script src="js/admin/admin-auth.js?v=13.5.1"></script>
+  <script src="js/admin/admin-products.js?v=13.5.1"></script>
+  <script src="js/admin/admin-categories.js?v=13.5.1"></script>
+  <script src="js/admin/admin-gallery.js?v=13.5.1"></script>
+  <script src="js/admin/admin-feedback.js?v=13.5.1"></script>
+  <script src="js/admin/admin-content.js?v=13.5.1"></script>
+  <script src="js/admin/admin-app.js?v=13.5.1"></script>
+</body>
+</html>

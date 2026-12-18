@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Customer Testimonials | Threads by Anshika</title>
+  <meta name="description" content="Read verified and admin-approved customer testimonials for Threads by Anshika handmade embroidery hoops.">
+  <meta name="theme-color" content="#190F17">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Threads">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="shortcut icon" href="images/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tba-theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#190F17' : '#FCECEF');
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Delicate Top Announcement Ribbon -->
+  <div class="announcement-bar" role="region" aria-label="Brand highlights">
+    <div class="announcement-track">
+      <span>HANDMADE WITH LOVE</span>
+      <span class="dot" aria-hidden="true">&#10047;</span>
+      <span>PERSONALISED EMBROIDERY KEEPSAKES</span>
+      <span class="dot desktop-only" aria-hidden="true">&#10047;</span>
+      <span class="desktop-only">CUSTOMISED FOR YOUR SPECIAL MOMENTS</span>
+      <span class="dot desktop-only" aria-hidden="true">&#10047;</span>
+      <span class="desktop-only">STITCHED BY ANSHIKA</span>
+    </div>
+  </div>
+
+  <!-- Sticky Glass Navigation Header -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-container" aria-label="Primary navigation">
+      <a class="brand-lockup" href="index.html#home" aria-label="Threads by Anshika Home">
+        <span class="brand-avatar-ring">
+          <img data-brand-logo src="images/logo.jpeg" alt="Threads by Anshika logo" width="52" height="52">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" data-brand-name>Threads by Anshika</span>
+          <span class="brand-sub" data-brand-subtitle>Handmade Embroidery Studio</span>
+        </span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html#creations">Creations</a></li>
+        <li><a href="index.html#custom-order">Custom Order</a></li>
+        <li><a href="index.html#story">Our Story</a></li>
+        <li><a href="index.html#gallery">Gallery</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+        <li class="nav-more-wrap" id="nav-more-wrap">
+          <button
+            class="nav-more-trigger"
+            id="desktop-more-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="desktop-more-panel">
+            <span>More</span>
+            <span class="nav-more-chevron" aria-hidden="true">&#9662;</span>
+          </button>
+
+          <div
+            class="nav-more-menu"
+            id="desktop-more-panel"
+            role="region"
+            aria-label="More pages and studio utilities"
+            hidden>
+            <div class="more-menu-inner">
+              <div class="more-menu-section-label">Explore &amp; Info</div>
+              <div class="more-menu-list">
+                <a class="more-menu-item" href="feedback.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 3z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>
+                  <span>Customer Feedback</span>
+                </a>
+                <a class="more-menu-item" href="faqs.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.65"/><path d="M9.5 9.2a2.5 2.5 0 014.8.8c0 1.7-2.3 2.1-2.3 3.7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><circle cx="12" cy="16.8" r=".9" fill="currentColor"/></svg>
+                  <span>FAQs</span>
+                </a>
+                <a class="more-menu-item is-active" href="testimonials.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5s-7-4.5-7-10.2A4.3 4.3 0 019.3 6c1.2 0 2.1.6 2.7 1.4.6-.8 1.5-1.4 2.7-1.4A4.3 4.3 0 0119 10.3c0 5.7-7 10.2-7 10.2z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>
+                  <span>Customer Testimonials</span>
+                </a>
+                <a class="more-menu-item" href="about-custom-orders.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="7.5" stroke="currentColor" stroke-width="1.65"/><path d="M10.5 3.5h3v2h-3zM9.2 13.5c1.3-1.8 4.3-1.8 5.6 0" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/></svg>
+                  <span>About Custom Orders</span>
+                </a>
+                <a class="more-menu-item" href="shipping-delivery.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 8.5L12 4l8.5 4.5v7L12 20l-8.5-4.5v-7z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v7" stroke="currentColor" stroke-width="1.55"/></svg>
+                  <span>Shipping &amp; Delivery Information</span>
+                </a>
+                <a class="more-menu-item" href="privacy-policy.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-2.9 8.4-7 9.5-4.1-1.1-7-4.9-7-9.5V6l7-3z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>
+                  <span>Privacy Policy</span>
+                </a>
+                <a class="more-menu-item" href="terms.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="1.65"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/></svg>
+                  <span>Terms &amp; Conditions</span>
+                </a>
+                <a class="more-menu-item" href="support.html">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 6.5h15a1.5 1.5 0 011.5 1.5v8.5a1.5 1.5 0 01-1.5 1.5H9l-4.5 3v-3H4.5A1.5 1.5 0 013 16.5V8a1.5 1.5 0 011.5-1.5z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>
+                  <span>Contact &amp; Support</span>
+                </a>
+              </div>
+
+              <div class="more-menu-divider" aria-hidden="true"></div>
+              <div class="more-menu-section-label">Studio &amp; App</div>
+
+              <div class="more-menu-utilities">
+                <div class="nav-thread-wrap more-thread-wrap" id="nav-thread-wrap">
+                  <button
+                    class="more-menu-item more-menu-utility-btn nav-thread-trigger"
+                    id="desktop-thread-trigger"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="desktop-thread-panel">
+                    <svg class="more-item-ico nav-thread-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="6" y="4" width="12" height="3" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                      <rect x="6" y="17" width="12" height="3" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                      <path d="M8 7v10M16 7v10M8 9.5h8M8 12h8M8 14.5h8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                      <path d="M16 15.5c2.4.3 3.5 1.9 2.4 3.4" stroke="var(--rose)" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    <span>Thread Animation</span>
+                    <span class="nav-thread-chevron" aria-hidden="true">&#9662;</span>
+                  </button>
+
+                  <div
+                    class="thread-control-panel thread-inline-panel"
+                    id="desktop-thread-panel"
+                    role="region"
+                    aria-label="Thread Animation Controls"
+                    hidden>
+                    <div class="thread-panel-head">
+                      <span class="thread-panel-title">Embroidery Shower</span>
+                      <span class="thread-status-badge" data-thread-status-badge>ON</span>
+                    </div>
+                    <div class="thread-control-row">
+                      <span class="thread-control-label">Animation</span>
+                      <div class="thread-toggle-group" role="group" aria-label="Animation toggle">
+                        <button class="thread-toggle-btn is-active" type="button" data-thread-toggle="on" aria-pressed="true">ON</button>
+                        <button class="thread-toggle-btn" type="button" data-thread-toggle="off" aria-pressed="false">OFF</button>
+                      </div>
+                    </div>
+                    <div class="thread-control-block">
+                      <div class="thread-slider-head">
+                        <label class="thread-control-label" for="desktop-thread-quantity">Thread Quantity</label>
+                        <span class="thread-level-pill" data-thread-level-label>High</span>
+                      </div>
+                      <input class="thread-quantity-slider" id="desktop-thread-quantity" type="range" min="1" max="5" step="1" value="3" data-thread-slider>
+                      <div class="thread-slider-ticks" aria-hidden="true">
+                        <button type="button" data-thread-tick="1">Low</button>
+                        <button type="button" data-thread-tick="2">Med</button>
+                        <button type="button" data-thread-tick="3">High</button>
+                        <button type="button" data-thread-tick="4">V.High</button>
+                        <button type="button" data-thread-tick="5">Extreme</button>
+                      </div>
+                    </div>
+                    <p class="thread-reduced-note" data-thread-reduced-note hidden>
+                      Reduced-motion preference is active. Click ON to preview manually.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  class="more-menu-item more-menu-utility-btn pwa-install-nav-btn"
+                  id="pwa-install-nav-btn"
+                  type="button"
+                  hidden
+                  aria-label="Install Threads by Anshika app">
+                  <svg class="more-item-ico pwa-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 4v10m0 0l-4-4m4 4l4-4M5 17v2a1 1 0 001 1h12a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Install App</span>
+                </button>
+
+                <a class="more-menu-item more-menu-admin" id="nav-admin-login-btn" href="admin.html" aria-label="Admin Login">
+                  <svg class="more-item-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.65"/><path d="M8.5 10.5V7.8a3.5 3.5 0 017 0v2.7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>
+                  <span>Admin Login &#128272;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Switch theme">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.4 14.5A8.5 8.5 0 0 1 9.5 3.6a8.5 8.5 0 1 0 10.9 10.9Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Luxury Embroidery Boutique Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="mobile-drawer-panel" aria-label="Mobile navigation">
+      <div class="drawer-inner-frame" aria-hidden="true"></div>
+
+      <div class="drawer-top-group">
+        <div class="mobile-drawer-head">
+          <div class="brand-lockup">
+            <span class="brand-avatar-ring">
+              <img data-brand-logo src="images/logo.jpeg" alt="Threads by Anshika logo" width="44" height="44">
+            </span>
+            <span class="brand-text">
+              <span class="brand-name" data-brand-name>Threads by Anshika</span>
+              <span class="brand-sub">MADE WITH LOVE</span>
+            </span>
+          </div>
+          <button class="drawer-close" id="drawer-close" type="button" aria-label="Close navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="drawer-stitch-divider" aria-hidden="true">
+          <span class="drawer-stitch-line"></span>
+          <svg class="drawer-hoop-motif" viewBox="0 0 34 34" fill="none">
+            <circle cx="17" cy="18" r="10.5" stroke="var(--gold)" stroke-width="1.35" stroke-dasharray="2.5 2"/>
+            <rect x="14.5" y="4.5" width="5" height="3" rx="1" stroke="var(--rose)" stroke-width="1.2"/>
+            <path d="M17 21.8C17 21.8 12.6 19 12.6 15.9C12.6 14.3 13.9 13.2 15.3 13.2C16.2 13.2 16.8 13.7 17 14.3C17.2 13.7 17.8 13.2 18.7 13.2C20.1 13.2 21.4 14.3 21.4 15.9C21.4 19 17 21.8 17 21.8Z" fill="var(--rose)" opacity="0.82"/>
+          </svg>
+          <span class="drawer-stitch-line"></span>
+        </div>
+      </div>
+
+      <nav class="mobile-nav-links" aria-label="Mobile sections">
+        <a class="mobile-nav-item" href="index.html#home" style="--item-index: 0;">
+          <span class="nav-num">01</span><span class="nav-dash" aria-hidden="true"></span><span class="nav-label">Home</span><span class="nav-motif" aria-hidden="true">&#10047;</span>
+        </a>
+        <a class="mobile-nav-item" href="index.html#creations" style="--item-index: 1;">
+          <span class="nav-num">02</span><span class="nav-dash" aria-hidden="true"></span><span class="nav-label">Our Creations</span><span class="nav-motif" aria-hidden="true">&#10023;</span>
+        </a>
+        <a class="mobile-nav-item" href="index.html#custom-order" style="--item-index: 2;">
+          <span class="nav-num">03</span><span class="nav-dash" aria-hidden="true"></span><span class="nav-label">How Custom Orders Work</span><span class="nav-motif" aria-hidden="true">&#9825;</span>
+        </a>
+        <a class="mobile-nav-item" href="index.html#story" style="--item-index: 3;">
+          <span class="nav-num">04</span><span class="nav-dash" aria-hidden="true"></span><span class="nav-label">Brand Story</span><span class="nav-motif" aria-hidden="true">&#10047;</span>
+        </a>
+        <a class="mobile-nav-item" href="index.html#gallery" style="--item-index: 4;">
+          <span class="nav-num">05</span><span class="nav-dash" aria-hidden="true"></span><span class="nav-label">Photo Gallery</span><span class="nav-motif" aria-hidden="true">&#10023;</span>
+        </a>
+        <a class="mobile-nav-item" href="index.html#contact" style="--item-index: 5;">
+          <span class="nav-num">06</span><span class="nav-dash" aria-hidden="true"></span><span class="nav-label">Contact &amp; Enquiry</span><span class="nav-motif" aria-hidden="true">&#9825;</span>
+        </a>
+
+        <div class="mobile-more-section" style="--item-index: 6;">
+          <button
+            class="mobile-nav-item mobile-more-trigger"
+            id="mobile-more-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-more-panel">
+            <span class="nav-num">07</span>
+            <span class="nav-dash" aria-hidden="true"></span>
+            <span class="nav-label">More</span>
+            <span class="nav-motif" aria-hidden="true">&#9662;</span>
+          </button>
+
+          <div class="mobile-more-panel" id="mobile-more-panel" role="region" aria-label="More pages and studio tools" hidden>
+            <div class="mobile-more-group-title">Website Pages</div>
+            <div class="mobile-more-links">
+              <a class="mobile-more-link" href="feedback.html"><span>Customer Feedback</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link" href="faqs.html"><span>FAQs</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link is-active" href="testimonials.html"><span>Customer Testimonials</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link" href="about-custom-orders.html"><span>About Custom Orders</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link" href="shipping-delivery.html"><span>Shipping &amp; Delivery Information</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link" href="privacy-policy.html"><span>Privacy Policy</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link" href="terms.html"><span>Terms &amp; Conditions</span><span aria-hidden="true">&#8594;</span></a>
+              <a class="mobile-more-link" href="support.html"><span>Contact &amp; Support</span><span aria-hidden="true">&#8594;</span></a>
+            </div>
+
+            <div class="mobile-more-group-title">Studio &amp; App</div>
+            <div class="mobile-thread-section is-inside-more">
+              <button
+                class="mobile-nav-item mobile-thread-trigger mobile-more-utility"
+                id="mobile-thread-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="mobile-thread-panel">
+                <span class="nav-label mobile-thread-label-wrap">
+                  <svg class="nav-thread-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="6" y="4" width="12" height="3" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                    <rect x="6" y="17" width="12" height="3" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M8 7v10M16 7v10M8 9.5h8M8 12h8M8 14.5h8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                    <path d="M16 15.5c2.4.3 3.5 1.9 2.4 3.4" stroke="var(--rose)" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  <span>Thread Animation</span>
+                </span>
+                <span class="nav-motif" aria-hidden="true">&#9662;</span>
+              </button>
+
+              <div class="thread-control-panel thread-drawer-panel" id="mobile-thread-panel" role="region" aria-label="Mobile Thread Animation Controls" hidden>
+                <div class="thread-panel-head">
+                  <span class="thread-panel-title">Embroidery Shower</span>
+                  <span class="thread-status-badge" data-thread-status-badge>ON</span>
+                </div>
+                <div class="thread-control-row">
+                  <span class="thread-control-label">Animation</span>
+                  <div class="thread-toggle-group" role="group" aria-label="Animation toggle">
+                    <button class="thread-toggle-btn is-active" type="button" data-thread-toggle="on" aria-pressed="true">ON</button>
+                    <button class="thread-toggle-btn" type="button" data-thread-toggle="off" aria-pressed="false">OFF</button>
+                  </div>
+                </div>
+                <div class="thread-control-block">
+                  <div class="thread-slider-head">
+                    <label class="thread-control-label" for="mobile-thread-quantity">Thread Quantity</label>
+                    <span class="thread-level-pill" data-thread-level-label>High</span>
+                  </div>
+                  <input class="thread-quantity-slider" id="mobile-thread-quantity" type="range" min="1" max="5" step="1" value="3" data-thread-slider>
+                  <div class="thread-slider-ticks" aria-hidden="true">
+                    <button type="button" data-thread-tick="1">Low</button>
+                    <button type="button" data-thread-tick="2">Med</button>
+                    <button type="button" data-thread-tick="3">High</button>
+                    <button type="button" data-thread-tick="4">V.High</button>
+                    <button type="button" data-thread-tick="5">Extreme</button>
+                  </div>
+                </div>
+                <p class="thread-reduced-note" data-thread-reduced-note hidden>
+                  Reduced-motion preference is active. Tap ON to preview manually.
+                </p>
+              </div>
+            </div>
+
+            <button class="btn btn-outline btn-md btn-block pwa-install-drawer-btn" id="pwa-install-drawer-btn" type="button" hidden>
+              <svg class="pwa-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v10m0 0l-4-4m4 4l4-4M5 17v2a1 1 0 001 1h12a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Install App</span>
+            </button>
+
+            <a class="btn btn-outline btn-md btn-block drawer-admin-btn" id="drawer-admin-login-btn" href="admin.html">
+              <span>Admin Login &#128272;</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="drawer-embroidery-accent" aria-hidden="true">
+        <svg viewBox="0 0 220 26" fill="none">
+          <path d="M12 15C52 4 86 23 110 13C134 3 168 22 204 11" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+          <circle cx="110" cy="13" r="3" fill="var(--rose)"/>
+          <circle cx="104" cy="11" r="1.7" fill="var(--rose-bright)"/>
+          <circle cx="116" cy="15" r="1.7" fill="var(--rose-bright)"/>
+          <path d="M202 12L212 7" stroke="var(--gold-dark)" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="mobile-drawer-footer">
+        <a class="drawer-cta-btn" href="index.html#custom-order">
+          <span>Create Your Custom Gift</span>
+          <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+        </a>
+        <div class="drawer-social-row" aria-label="Connect with Threads by Anshika">
+          <a class="drawer-social-pill" data-whatsapp-link href="https://wa.me/917536808483" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WhatsApp</a>
+          <a class="drawer-social-pill" data-instagram-item data-instagram-link href="https://www.instagram.com/glam_s_craft_by_anshika_?gwpx=MTNwejdlNW5lZWljcg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Instagram</a>
+          <a class="drawer-social-pill" data-email-link href="mailto:anshikakothal07@gmail.com" aria-label="Email">Email</a>
+          <a class="drawer-social-pill" data-phone-link href="tel:+917536808483" aria-label="Call">Call</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <main id="main-content" class="subpage-main">
+    <section class="subpage-hero">
+      <div class="container">
+        <nav class="subpage-breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Customer Testimonials</span>
+        </nav>
+        <p class="script-eyebrow">Notes stitched in gratitude</p>
+        <h1 class="subpage-title">Customer Testimonials</h1>
+        <p class="subpage-lead">Heartfelt reflections shared by customers who gifted or received handmade Threads by Anshika keepsakes.</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="subpage-shell">
+        <p class="subpage-lead" id="testimonials-status-note" style="margin-bottom: 18px;">Loading approved studio testimonials...</p>
+        <div class="testimonials-grid" id="testimonials-grid" aria-live="polite"></div>
+
+        <div class="subpage-cta-banner">
+          <div>
+            <h3>Received a Threads by Anshika Keepsake?</h3>
+            <p>Share your own story and star rating — approved reviews appear here after studio moderation.</p>
+          </div>
+          <div class="subpage-actions-row" style="margin-top: 0;">
+            <a class="btn btn-primary btn-md" href="feedback.html">Leave Feedback</a>
+            <a class="btn btn-outline btn-md" href="index.html#custom-order">Create Custom Gift</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Elegant Brand Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-brand-wrap">
+        <img class="footer-logo" data-brand-logo src="images/logo.jpeg" alt="Threads by Anshika logo" width="60" height="60" loading="lazy">
+        <div>
+          <p class="footer-brand" data-brand-name>Threads by Anshika</p>
+          <p class="footer-tagline">Handmade with love, stitched for memories. &#9825;</p>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html#creations">Creations</a>
+        <a href="index.html#custom-order">Custom Orders</a>
+        <a href="index.html#story">Our Story</a>
+        <a href="index.html#gallery">Gallery</a>
+        <a href="faqs.html">FAQs</a>
+        <a href="testimonials.html">Testimonials</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="support.html">Support</a>
+        <a class="footer-admin-link" id="footer-admin-login-link" href="admin.html">Admin Login &#128272;</a>
+      </nav>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="current-year"></span> Threads by Anshika. Every piece is crafted by hand.</p>
+        <p class="footer-contact-line">
+          <a data-phone-link data-display-phone href="tel:+917536808483">+91 7536808483</a>
+          <span aria-hidden="true">&bull;</span>
+          <a data-email-link data-display-email href="mailto:anshikakothal07@gmail.com">anshikakothal07@gmail.com</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-developer-band" aria-label="Website developer credit">
+      <div class="container developer-credit-wrap">
+        <p class="developer-intro">Website Designed &amp; Developed with &#10084;&#65039; by</p>
+        <a class="developer-credit-link" href="https://mswebsolutions.online/" target="_blank" rel="noopener noreferrer" aria-label="Visit Munendra Singh Web Solutions official website">
+          <span class="developer-logo-frame">
+            <img class="developer-logo" src="images/ms-web-solutions-logo.jpg" alt="Munendra Singh Web Solutions" loading="lazy">
+          </span>
+          <strong class="developer-brand-name">MUNENDRA SINGH</strong>
+          <span class="developer-brand-sub">WEB SOLUTIONS</span>
+          <span class="developer-tagline">Crafting Digital Experiences with Creativity.</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Fixed Quick Buttons -->
+  <button class="quick-btn quick-scroll-top" id="scroll-top-btn" type="button" title="Scroll to top" aria-label="Scroll to top" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <a class="quick-btn quick-whatsapp" id="quick-whatsapp-btn" data-whatsapp-link href="https://wa.me/917536808483" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .15 5.34.15 11.91c0 2.1.55 4.15 1.59 5.96L0 24l6.31-1.65a11.88 11.88 0 0 0 5.75 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.46-8.43zm-8.46 18.32h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.89 9.89 0 0 1-1.52-5.26c0-5.46 4.45-9.91 9.92-9.91 2.65 0 5.14 1.03 7.01 2.91a9.84 9.84 0 0 1 2.9 7.01c0 5.47-4.45 9.88-9.92 9.88zm5.44-7.42c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15s-.77.97-.94 1.17c-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.05 1.02-1.05 2.49s1.07 2.89 1.22 3.09c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+  <!-- PWA Connection Status, Install & Update UI -->
+  <div class="pwa-connection-banner" id="pwa-connection-banner" role="status" aria-live="polite" hidden>
+    <span class="pwa-connection-dot" aria-hidden="true"></span>
+    <span class="pwa-connection-text" id="pwa-connection-text">You are offline — showing cached keepsakes.</span>
+    <button class="pwa-connection-retry" id="pwa-connection-retry" type="button">Retry</button>
+  </div>
+
+  <aside class="pwa-install-banner" id="pwa-install-banner" aria-label="Install Threads by Anshika app" hidden>
+    <div class="pwa-install-banner-inner">
+      <img class="pwa-banner-icon" src="images/icons/icon-192.png" alt="" width="44" height="44">
+      <div class="pwa-banner-copy">
+        <strong>Install Threads by Anshika</strong>
+        <span>Browse keepsakes offline &amp; order in one tap.</span>
+      </div>
+      <div class="pwa-banner-actions">
+        <button class="btn btn-primary btn-sm" id="pwa-banner-install-btn" type="button">Install</button>
+        <button class="pwa-banner-link" id="pwa-banner-info-btn" type="button">Benefits</button>
+        <button class="pwa-banner-close" id="pwa-banner-close" type="button" aria-label="Dismiss install prompt">&times;</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="pwa-update-banner" id="pwa-update-banner" role="status" aria-live="polite" hidden>
+    <div class="pwa-update-copy">
+      <strong>Update Available</strong>
+      <span id="pwa-update-text">A fresh update of Threads by Anshika is ready.</span>
+    </div>
+    <div class="pwa-update-actions">
+      <button class="btn btn-primary btn-sm" id="pwa-update-now-btn" type="button">Update Now</button>
+      <button class="pwa-update-later" id="pwa-update-later-btn" type="button">Later</button>
+    </div>
+  </div>
+
+  <div class="pwa-install-modal" id="pwa-install-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pwa-modal-title">
+    <div class="pwa-install-backdrop" id="pwa-install-backdrop"></div>
+    <div class="pwa-install-dialog">
+      <button class="pwa-install-close" id="pwa-install-close" type="button" aria-label="Close install dialog">&times;</button>
+      <div class="pwa-modal-head">
+        <img class="pwa-modal-icon" src="images/icons/icon-192.png" alt="Threads by Anshika app icon" width="64" height="64">
+        <span class="eyebrow-tag">&#10047; Boutique App Experience</span>
+        <h2 id="pwa-modal-title">Install Threads by Anshika</h2>
+        <p>Keep our handmade keepsake studio right on your home screen for effortless gifting.</p>
+      </div>
+      <ul class="pwa-benefits-list">
+        <li><span class="pwa-benefit-icon" aria-hidden="true">&#10047;</span><div><strong>Browse Keepsakes Offline</strong><span>Explore cached handmade hoops and gift details anytime, even on low connectivity.</span></div></li>
+        <li><span class="pwa-benefit-icon" aria-hidden="true">&#9825;</span><div><strong>Instant App-Like Launch</strong><span>Opens full-screen without browser clutter, tailored for light &amp; dark mode.</span></div></li>
+        <li><span class="pwa-benefit-icon" aria-hidden="true">&#10023;</span><div><strong>Quick Custom Order Enquiries</strong><span>Jump straight into the 4-step Custom Order Studio and WhatsApp enquiry flow.</span></div></li>
+      </ul>
+      <div class="pwa-modal-actions">
+        <button class="btn btn-primary btn-lg btn-block" id="pwa-modal-install-btn" type="button">
+          <span>Install App Now</span><span class="btn-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+        <div class="pwa-ios-guide" id="pwa-ios-guide" hidden>
+          <h3>How to Install on iPhone / iPad (Safari)</h3>
+          <ol>
+            <li>Tap the <strong>Share</strong> button <span aria-hidden="true">(&#8593;)</span> at the bottom or top of Safari.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner to place <strong>Threads</strong> on your home screen.</li>
+          </ol>
+        </div>
+        <p class="pwa-install-status" id="pwa-install-status" role="status" aria-live="polite" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configuration, Modules & Page Controller -->
+  <script src="js/config.js"></script>
+  <script src="js/firebase-config.js?v=13.5.1"></script>
+  <script src="js/modules/utils.js"></script>
+  <script src="js/modules/firebase-client.js?v=13.5.1"></script>
+  <script src="js/modules/theme.js"></script>
+  <script src="js/modules/whatsapp.js"></script>
+  <script src="js/modules/contact.js"></script>
+  <script src="js/modules/navigation.js"></script>
+  <script src="js/modules/falling-threads.js"></script>
+  <script src="js/modules/pwa-install.js"></script>
+  <script src="js/modules/pwa-update.js"></script>
+  <script src="js/modules/cms-loader.js?v=13.5.1"></script>
+  <script src="js/modules/pages.js?v=13.5.1"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FCECEF">
+  <title>Offline | Threads by Anshika</title>
+  <link rel="icon" type="image/png" href="images/icons/icon-192.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tba-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#190F17' : '#FCECEF');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #FFF7F5;
+      --card: #FFFCFA;
+      --soft: #FCECEF;
+      --heading: #702B48;
+      --rose: #C64F79;
+      --gold: #C69B55;
+      --ink: #482638;
+      --muted: #826C77;
+      --border: #F0D6DC;
+      --btn-bg: linear-gradient(135deg, #C64F79 0%, #702B48 100%);
+      --btn-text: #FFFCFA;
+      --shadow: 0 22px 52px rgba(112, 43, 72, 0.14);
+    }
+    [data-theme="dark"] {
+      --bg: #190F17;
+      --card: #30202C;
+      --soft: #241520;
+      --heading: #FFF1F3;
+      --rose: #E58AAA;
+      --gold: #D6B477;
+      --ink: #FFF1F3;
+      --muted: #C6AEB9;
+      --border: #513444;
+      --btn-bg: linear-gradient(135deg, #A84469 0%, #7D2C4B 100%);
+      --btn-text: #FFF1F3;
+      --shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 18% 12%, var(--soft) 0%, var(--bg) 64%);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .offline-card {
+      position: relative;
+      width: min(100%, 460px);
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 28px;
+      padding: 34px 26px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .offline-card::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 21px;
+      border: 1.5px dashed var(--border);
+      pointer-events: none;
+    }
+    .offline-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .emblem-ring {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+    }
+    .emblem-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 12px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+    .status-pill.is-online .status-dot {
+      background: #208c4e;
+    }
+    .status-pill.is-online {
+      color: #208c4e;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 5vw, 32px);
+      line-height: 1.18;
+      color: var(--heading);
+      margin: 0 0 10px;
+    }
+    p {
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+    .btn-outline {
+      background: var(--soft);
+      color: var(--heading);
+      border-color: var(--border);
+    }
+    .feedback {
+      margin: 14px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--rose);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="offline-card">
+    <div class="offline-inner">
+      <div class="emblem-ring">
+        <img src="images/logo.jpeg" alt="Threads by Anshika logo" width="82" height="82">
+      </div>
+      <div class="status-pill" id="offline-status-pill" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="offline-status-text">You are offline</span>
+      </div>
+      <h1>Our Studio Will Be Right Back</h1>
+      <p>
+        It looks like your internet connection is currently paused. You can retry connecting or browse previously cached keepsakes from Threads by Anshika.
+      </p>
+      <div class="actions">
+        <button class="btn btn-primary" id="offline-retry-btn" type="button">Retry Connection</button>
+        <a class="btn btn-outline" href="./">Browse Cached Creations</a>
+      </div>
+      <p class="feedback" id="offline-feedback" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var pill = document.getElementById('offline-status-pill');
+      var statusText = document.getElementById('offline-status-text');
+      var retryBtn = document.getElementById('offline-retry-btn');
+      var feedback = document.getElementById('offline-feedback');
+
+      function handleOnline() {
+        if (pill) pill.classList.add('is-online');
+        if (statusText) statusText.textContent = 'Connection restored';
+        if (feedback) feedback.textContent = 'You are back online! Returning to Threads by Anshika...';
+        setTimeout(function () {
+          window.location.href = './';
+        }, 700);
+      }
+
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () {
+          if (feedback) feedback.textContent = 'Checking connection...';
+          fetch('./manifest.webmanifest?_=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) {
+              if (res && res.ok) {
+                handleOnline();
+              } else {
+                if (feedback) feedback.textContent = 'Still offline. Please check your Wi-Fi or mobile data.';
+              }
+            })
+            .catch(function () {
+              if (feedback) feedback.textContent = 'Still offline. Please check your Wi-Fi or mobile data.';
+            });
+        });
+      }
+
+      window.addEventListener('online', handleOnline);
+      if (navigator.onLine) {
+        handleOnline();
+      }
+    })();
+  </script>
+</body>
+</html>
