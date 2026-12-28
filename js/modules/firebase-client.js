@@ -26,37 +26,44 @@
   }
 
   function createModularDbFacade(dbInstance, fsMod) {
-    const buildQueryOrColl = (collectionName, constraints = []) => ({
-      where(field, op, val) {
-        return buildQueryOrColl(collectionName, [...constraints, fsMod.where(field, op, val)]);
-      },
-      async get() {
-        const collRef = fsMod.collection(dbInstance, collectionName);
-        const q = constraints.length ? fsMod.query(collRef, ...constraints) : collRef;
-        return fsMod.getDocs(q);
-      },
-      async add(data) {
-        const collRef = fsMod.collection(dbInstance, collectionName);
-        return fsMod.addDoc(collRef, data);
-      },
-      doc(docId) {
-        const docRef = fsMod.doc(dbInstance, collectionName, docId);
-        return {
-          id: docId,
-          _ref: docRef,
-          get: () => fsMod.getDoc(docRef),
-          set: (data, opts) => fsMod.setDoc(docRef, data, opts || {}),
-          update: (data) => fsMod.updateDoc(docRef, data),
-          delete: () => fsMod.deleteDoc(docRef),
-        };
-      },
-    });
+    const buildQueryOrColl = (pathSegments, constraints = []) => {
+      const segments = Array.isArray(pathSegments) ? pathSegments : [pathSegments];
+      return {
+        where(field, op, val) {
+          return buildQueryOrColl(segments, [...constraints, fsMod.where(field, op, val)]);
+        },
+        async get() {
+          const collRef = fsMod.collection(dbInstance, ...segments);
+          const q = constraints.length ? fsMod.query(collRef, ...constraints) : collRef;
+          return fsMod.getDocs(q);
+        },
+        async add(data) {
+          const collRef = fsMod.collection(dbInstance, ...segments);
+          return fsMod.addDoc(collRef, data);
+        },
+        doc(docId) {
+          const docSegments = [...segments, docId];
+          const docRef = fsMod.doc(dbInstance, ...docSegments);
+          return {
+            id: docId,
+            _ref: docRef,
+            collection(subName) {
+              return buildQueryOrColl([...docSegments, subName]);
+            },
+            get: () => fsMod.getDoc(docRef),
+            set: (data, opts) => fsMod.setDoc(docRef, data, opts || {}),
+            update: (data) => fsMod.updateDoc(docRef, data),
+            delete: () => fsMod.deleteDoc(docRef),
+          };
+        },
+      };
+    };
 
     return {
       _raw: dbInstance,
       _sdk: fsMod,
       collection(name) {
-        return buildQueryOrColl(name);
+        return buildQueryOrColl([name]);
       },
       batch() {
         const b = fsMod.writeBatch(dbInstance);
