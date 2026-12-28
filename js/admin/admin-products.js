@@ -56,7 +56,340 @@
     const craftDetailsInput = document.getElementById('prod-craft-details');
     const saveBtn = document.getElementById('prod-save-btn');
 
+    // Dynamic Custom Product Fields DOM
+    const addCfBtn = document.getElementById('prod-add-custom-field-btn');
+    const cfBuilder = document.getElementById('custom-field-builder');
+    const cfEditIdInput = document.getElementById('cf-edit-id');
+    const cfLabelInput = document.getElementById('cf-label');
+    const cfTypeSelect = document.getElementById('cf-type');
+    const cfOrderInput = document.getElementById('cf-order');
+    const cfOptionsWrap = document.getElementById('cf-options-wrap');
+    const cfOptionsInput = document.getElementById('cf-options');
+    const cfValueContainer = document.getElementById('cf-value-container');
+    const cfRequiredCheck = document.getElementById('cf-required');
+    const cfShowPublicCheck = document.getElementById('cf-show-public');
+    const cfCancelBtn = document.getElementById('cf-cancel-btn');
+    const cfSaveBtn = document.getElementById('cf-save-btn');
+    const cfListEl = document.getElementById('prod-custom-fields-list');
+
     const escape = global.TBA.utils.escapeHtml;
+
+    const CF_OPTION_TYPES = new Set(['dropdown', 'radio', 'multiselect']);
+    const CF_TYPE_LABELS = {
+      text: 'Text',
+      textarea: 'Textarea',
+      number: 'Number',
+      dropdown: 'Dropdown',
+      checkbox: 'Checkbox',
+      radio: 'Radio',
+      multiselect: 'Multi-select',
+    };
+    let activeCustomFields = [];
+
+    const parseCfOptions = (raw) =>
+      String(raw || '')
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter((s, idx, arr) => s && arr.indexOf(s) === idx);
+
+    const normalizeCustomField = (field, idx = 0) => {
+      const type = CF_TYPE_LABELS[field?.type] ? field.type : 'text';
+      const options = CF_OPTION_TYPES.has(type) && Array.isArray(field?.options)
+        ? field.options.map((o) => String(o).trim()).filter(Boolean)
+        : [];
+      let value = field?.value;
+      if (type === 'checkbox') {
+        value = Boolean(value);
+      } else if (type === 'multiselect') {
+        value = Array.isArray(value) ? value.map((v) => String(v).trim()).filter(Boolean) : [];
+      } else {
+        value = value === undefined || value === null ? '' : String(value);
+      }
+      return {
+        id: String(field?.id || `cf_${Date.now()}_${idx}`),
+        label: String(field?.label || '').trim(),
+        type,
+        value,
+        options,
+        required: Boolean(field?.required),
+        showOnPublic: field?.showOnPublic !== false,
+        displayOrder: Number(field?.displayOrder) || idx + 1,
+      };
+    };
+
+    const isCfValueEmpty = (field) => {
+      if (!field) return true;
+      if (field.type === 'checkbox') return !field.value;
+      if (field.type === 'multiselect') return !Array.isArray(field.value) || field.value.length === 0;
+      return String(field.value ?? '').trim() === '';
+    };
+
+    const formatCfPreview = (field) => {
+      if (field.type === 'checkbox') return field.value ? 'Yes' : 'No';
+      if (field.type === 'multiselect') {
+        return Array.isArray(field.value) && field.value.length ? field.value.join(', ') : '(empty)';
+      }
+      const str = String(field.value ?? '').trim();
+      return str || '(empty)';
+    };
+
+    const readCfValueInput = (type) => {
+      if (!cfValueContainer) return '';
+      if (type === 'checkbox') {
+        return Boolean(cfValueContainer.querySelector('#cf-value-input')?.checked);
+      }
+      if (type === 'radio') {
+        return cfValueContainer.querySelector('input[name="cf-radio-val"]:checked')?.value || '';
+      }
+      if (type === 'multiselect') {
+        return Array.from(cfValueContainer.querySelectorAll('input[name="cf-multi-val"]:checked')).map(
+          (el) => el.value
+        );
+      }
+      return cfValueContainer.querySelector('#cf-value-input')?.value ?? '';
+    };
+
+    const renderCfValueInput = (type, options = [], currentValue = '') => {
+      if (!cfValueContainer) return;
+      cfValueContainer.innerHTML = '';
+
+      if (type === 'textarea') {
+        const ta = document.createElement('textarea');
+        ta.id = 'cf-value-input';
+        ta.rows = 2;
+        ta.placeholder = 'Enter field value...';
+        ta.value = String(currentValue ?? '');
+        cfValueContainer.appendChild(ta);
+        return;
+      }
+
+      if (type === 'number') {
+        const inp = document.createElement('input');
+        inp.id = 'cf-value-input';
+        inp.type = 'number';
+        inp.step = 'any';
+        inp.placeholder = 'e.g., 10';
+        inp.value = String(currentValue ?? '');
+        cfValueContainer.appendChild(inp);
+        return;
+      }
+
+      if (type === 'checkbox') {
+        const lbl = document.createElement('label');
+        lbl.className = 'check-pill';
+        const chk = document.createElement('input');
+        chk.id = 'cf-value-input';
+        chk.type = 'checkbox';
+        chk.checked = Boolean(currentValue);
+        lbl.appendChild(chk);
+        lbl.appendChild(document.createTextNode(' Checked / Yes'));
+        cfValueContainer.appendChild(lbl);
+        return;
+      }
+
+      if (type === 'dropdown') {
+        const sel = document.createElement('select');
+        sel.id = 'cf-value-input';
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = options.length ? '-- Select value --' : 'Add options above first';
+        sel.appendChild(emptyOpt);
+        options.forEach((optVal) => {
+          const opt = document.createElement('option');
+          opt.value = optVal;
+          opt.textContent = optVal;
+          if (String(currentValue) === optVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        cfValueContainer.appendChild(sel);
+        return;
+      }
+
+      if (type === 'radio' || type === 'multiselect') {
+        if (!options.length) {
+          const hint = document.createElement('p');
+          hint.className = 'field-hint';
+          hint.textContent = 'Add options above to select a value.';
+          cfValueContainer.appendChild(hint);
+          return;
+        }
+        const group = document.createElement('div');
+        group.className = 'cf-choice-group';
+        const selectedSet = new Set(Array.isArray(currentValue) ? currentValue : [String(currentValue || '')]);
+        options.forEach((optVal) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'check-pill';
+          const inp = document.createElement('input');
+          inp.type = type === 'radio' ? 'radio' : 'checkbox';
+          inp.name = type === 'radio' ? 'cf-radio-val' : 'cf-multi-val';
+          inp.value = optVal;
+          inp.checked = selectedSet.has(optVal);
+          lbl.appendChild(inp);
+          lbl.appendChild(document.createTextNode(` ${optVal}`));
+          group.appendChild(lbl);
+        });
+        cfValueContainer.appendChild(group);
+        return;
+      }
+
+      const inp = document.createElement('input');
+      inp.id = 'cf-value-input';
+      inp.type = 'text';
+      inp.placeholder = 'e.g., 10 Inches, Cotton Fabric, Blue';
+      inp.value = String(currentValue ?? '');
+      cfValueContainer.appendChild(inp);
+    };
+
+    const syncCfBuilderType = (preservedVal = null) => {
+      const type = cfTypeSelect?.value || 'text';
+      const needsOptions = CF_OPTION_TYPES.has(type);
+      if (cfOptionsWrap) cfOptionsWrap.hidden = !needsOptions;
+      const options = needsOptions ? parseCfOptions(cfOptionsInput?.value) : [];
+      const val = preservedVal !== null ? preservedVal : readCfValueInput(type);
+      renderCfValueInput(type, options, val);
+    };
+
+    const closeCfBuilder = () => {
+      if (!cfBuilder) return;
+      cfBuilder.hidden = true;
+      if (cfEditIdInput) cfEditIdInput.value = '';
+      if (cfLabelInput) cfLabelInput.value = '';
+      if (cfTypeSelect) cfTypeSelect.value = 'text';
+      if (cfOptionsInput) cfOptionsInput.value = '';
+      if (cfRequiredCheck) cfRequiredCheck.checked = false;
+      if (cfShowPublicCheck) cfShowPublicCheck.checked = true;
+      syncCfBuilderType('');
+    };
+
+    const openCfBuilder = (field = null) => {
+      if (!cfBuilder) return;
+      const norm = field ? normalizeCustomField(field, activeCustomFields.length) : null;
+      if (cfEditIdInput) cfEditIdInput.value = norm ? norm.id : '';
+      if (cfLabelInput) cfLabelInput.value = norm ? norm.label : '';
+      if (cfTypeSelect) cfTypeSelect.value = norm ? norm.type : 'text';
+      if (cfOrderInput) {
+        cfOrderInput.value = String(norm ? norm.displayOrder : activeCustomFields.length + 1);
+      }
+      if (cfOptionsInput) {
+        cfOptionsInput.value = norm && norm.options.length ? norm.options.join(', ') : '';
+      }
+      if (cfRequiredCheck) cfRequiredCheck.checked = Boolean(norm?.required);
+      if (cfShowPublicCheck) cfShowPublicCheck.checked = norm ? norm.showOnPublic !== false : true;
+      syncCfBuilderType(norm ? norm.value : '');
+      cfBuilder.hidden = false;
+      cfLabelInput?.focus();
+    };
+
+    const saveCfFromBuilder = () => {
+      const label = (cfLabelInput?.value || '').trim();
+      if (!label) {
+        ADMIN.ui?.toast('Please enter a Custom Field Label.', true);
+        cfLabelInput?.focus();
+        return false;
+      }
+      const type = cfTypeSelect?.value || 'text';
+      const options = CF_OPTION_TYPES.has(type) ? parseCfOptions(cfOptionsInput?.value) : [];
+      if (CF_OPTION_TYPES.has(type) && !options.length) {
+        ADMIN.ui?.toast(`Please add at least one option for ${CF_TYPE_LABELS[type]}.`, true);
+        cfOptionsInput?.focus();
+        return false;
+      }
+
+      const editId = (cfEditIdInput?.value || '').trim();
+      const entry = normalizeCustomField(
+        {
+          id: editId || `cf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label,
+          type,
+          options,
+          value: readCfValueInput(type),
+          required: Boolean(cfRequiredCheck?.checked),
+          showOnPublic: cfShowPublicCheck ? cfShowPublicCheck.checked : true,
+          displayOrder: Number(cfOrderInput?.value) || activeCustomFields.length + 1,
+        },
+        activeCustomFields.length
+      );
+
+      if (entry.required && isCfValueEmpty(entry)) {
+        ADMIN.ui?.toast(`"${entry.label}" is marked required. Please provide a value.`, true);
+        return false;
+      }
+
+      const existingIdx = activeCustomFields.findIndex((f) => f.id === entry.id);
+      if (existingIdx >= 0) {
+        activeCustomFields[existingIdx] = entry;
+      } else {
+        activeCustomFields.push(entry);
+      }
+      activeCustomFields.sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999));
+      renderCustomFieldsList();
+      closeCfBuilder();
+      return true;
+    };
+
+    const renderCustomFieldsList = () => {
+      if (!cfListEl) return;
+      cfListEl.innerHTML = '';
+      if (!activeCustomFields.length) {
+        cfListEl.innerHTML = '<p class="field-hint">No custom fields added yet. Click "+ Add Custom Field" to add specifications.</p>';
+        return;
+      }
+
+      activeCustomFields
+        .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+        .forEach((field, idx) => {
+          const row = document.createElement('div');
+          row.className = 'custom-field-row';
+          row.innerHTML = `
+            <div class="custom-field-meta">
+              <div class="custom-field-title-row">
+                <span class="badge-pill">#${escape(field.displayOrder || idx + 1)}</span>
+                <strong>${escape(field.label)}</strong>
+                <span class="badge-pill">${escape(CF_TYPE_LABELS[field.type] || field.type)}</span>
+                ${field.required ? '<span class="badge-pill is-featured">Required</span>' : ''}
+                <span class="badge-pill ${field.showOnPublic ? 'is-published' : 'is-hidden'}">${field.showOnPublic ? 'Public' : 'Admin Only'}</span>
+              </div>
+              <p class="custom-field-val">${escape(formatCfPreview(field))}</p>
+            </div>
+            <div class="custom-field-actions">
+              <button class="btn btn-outline btn-xs" type="button" data-cf-action="edit">Edit</button>
+              <button class="btn btn-outline btn-xs" type="button" data-cf-action="up" title="Move Up">&uarr;</button>
+              <button class="btn btn-outline btn-xs" type="button" data-cf-action="down" title="Move Down">&darr;</button>
+              <button class="btn btn-danger-soft btn-xs" type="button" data-cf-action="delete">Delete</button>
+            </div>
+          `;
+
+          row.querySelector('[data-cf-action="edit"]').addEventListener('click', () => openCfBuilder(field));
+          row.querySelector('[data-cf-action="up"]').addEventListener('click', () => {
+            if (idx === 0) return;
+            const prev = activeCustomFields[idx - 1];
+            const tmp = prev.displayOrder;
+            prev.displayOrder = field.displayOrder;
+            field.displayOrder = tmp;
+            renderCustomFieldsList();
+          });
+          row.querySelector('[data-cf-action="down"]').addEventListener('click', () => {
+            if (idx === activeCustomFields.length - 1) return;
+            const next = activeCustomFields[idx + 1];
+            const tmp = next.displayOrder;
+            next.displayOrder = field.displayOrder;
+            field.displayOrder = tmp;
+            renderCustomFieldsList();
+          });
+          row.querySelector('[data-cf-action="delete"]').addEventListener('click', () => {
+            activeCustomFields = activeCustomFields.filter((f) => f.id !== field.id);
+            renderCustomFieldsList();
+          });
+
+          cfListEl.appendChild(row);
+        });
+    };
+
+    addCfBtn?.addEventListener('click', () => openCfBuilder(null));
+    cfCancelBtn?.addEventListener('click', closeCfBuilder);
+    cfSaveBtn?.addEventListener('click', saveCfFromBuilder);
+    cfTypeSelect?.addEventListener('change', () => syncCfBuilderType(''));
+    cfOptionsInput?.addEventListener('input', () => syncCfBuilderType());
 
     const getState = () => ADMIN.state || { products: [], categories: [] };
     const getCatLabel = (cat) => String(cat?.label || cat?.name || cat?.title || cat?.id || '').trim();
@@ -287,10 +620,42 @@
         ? cust.craftDetails.join('\n')
         : '';
 
+      activeCustomFields = Array.isArray(source?.customFields)
+        ? source.customFields.map((f, idx) => normalizeCustomField(f, idx))
+        : [];
+      closeCfBuilder();
+      renderCustomFieldsList();
+
       renderPreviews();
       setCategoryLoadingState();
       ADMIN.ui.openModal('product-modal');
       await fetchActiveCategories(targetCategory);
+
+      if (source?.id) {
+        try {
+          const db = global.TBA?.firebase?.get()?.db;
+          if (db) {
+            const adminCfSnap = await db
+              .collection('products')
+              .doc(source.id)
+              .collection('adminData')
+              .doc('customFields')
+              .get();
+            const exists = typeof adminCfSnap.exists === 'function' ? adminCfSnap.exists() : Boolean(adminCfSnap.exists);
+            if (exists && Array.isArray(adminCfSnap.data()?.fields)) {
+              activeCustomFields = adminCfSnap.data().fields.map((f, idx) =>
+                normalizeCustomField(
+                  duplicateSource ? { ...f, id: `cf_${Date.now()}_${idx}` } : f,
+                  idx
+                )
+              );
+              renderCustomFieldsList();
+            }
+          }
+        } catch (err) {
+          console.warn('[Admin] Could not load adminData customFields:', err);
+        }
+      }
     };
 
     const renderList = () => {
@@ -408,6 +773,7 @@
       const db = global.TBA.firebase.get()?.db;
       if (!db) return;
       try {
+        await db.collection('products').doc(product.id).collection('adminData').doc('customFields').delete().catch(() => {});
         await db.collection('products').doc(product.id).delete();
         await ADMIN.storage.deleteByUrlIfStorage(product.image);
         await ADMIN.reloadAll();
@@ -487,6 +853,23 @@
         return;
       }
 
+      if (cfBuilder && !cfBuilder.hidden && (cfLabelInput?.value || '').trim()) {
+        if (!saveCfFromBuilder()) return;
+      }
+
+      const sortedCustomFields = [...activeCustomFields]
+        .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+        .map((f, idx) => normalizeCustomField(f, idx));
+
+      const missingReq = sortedCustomFields.find((f) => f.required && isCfValueEmpty(f));
+      if (missingReq) {
+        ADMIN.ui.toast(`Please fill required custom field: "${missingReq.label}".`, true);
+        openCfBuilder(missingReq);
+        return;
+      }
+
+      const publicCustomFields = sortedCustomFields.filter((f) => f.showOnPublic !== false);
+
       const selectedCat = getState().categories.find((c) => c.id === selectedCatId);
       const payload = {
         id: docId,
@@ -524,6 +907,7 @@
             .map((l) => l.trim())
             .filter(Boolean),
         },
+        customFields: publicCustomFields,
         updatedAt: global.TBA.firebase.serverTimestamp(),
       };
 
@@ -533,8 +917,21 @@
 
       if (saveBtn) saveBtn.disabled = true;
       try {
+        const targetDocId = originalId || docId;
         await ensureBaselineProductsInFirestore(db);
-        await db.collection('products').doc(originalId || docId).set(payload, { merge: true });
+        await db.collection('products').doc(targetDocId).set(payload, { merge: true });
+        await db
+          .collection('products')
+          .doc(targetDocId)
+          .collection('adminData')
+          .doc('customFields')
+          .set(
+            {
+              fields: sortedCustomFields,
+              updatedAt: global.TBA.firebase.serverTimestamp(),
+            },
+            { merge: true }
+          );
         ADMIN.ui.closeModal('product-modal');
         await ADMIN.reloadAll();
         ADMIN.ui.toast(originalId ? 'Product saved!' : 'Product added!');

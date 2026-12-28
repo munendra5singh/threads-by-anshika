@@ -318,6 +318,28 @@
             </div>
           </div>
 
+          <div class="panel-card toolbar-card">
+            <div class="featured-feedback-config">
+              <div class="featured-feedback-config-head">
+                <div>
+                  <strong>Homepage Featured Feedback (2 Slots)</strong>
+                  <p class="field-hint" style="margin:2px 0 0;">Choose which two approved reviews appear in the homepage Feedback Showcase.</p>
+                </div>
+                <button class="btn btn-primary btn-xs" id="save-featured-feedback-btn" type="button">Save Featured Selection</button>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="featured-feedback-slot-1">Featured Feedback Card 1</label>
+                  <select id="featured-feedback-slot-1"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="featured-feedback-slot-2">Featured Feedback Card 2</label>
+                  <select id="featured-feedback-slot-2"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="panel-card table-card">
             <div class="products-admin-list" id="admin-feedback-list"></div>
           </div>
@@ -693,6 +715,65 @@
             </div>
           </div>
         </details>
+
+        <!-- Dynamic Custom Product Fields -->
+        <section class="custom-fields-box" aria-labelledby="custom-fields-heading">
+          <div class="custom-fields-head">
+            <div>
+              <strong id="custom-fields-heading">Custom Product Fields</strong>
+              <p class="field-hint">Add dynamic specifications like Size, Material, Color, Weight, Quantity, or Care Instructions.</p>
+            </div>
+            <button class="btn btn-outline btn-xs" id="prod-add-custom-field-btn" type="button">+ Add Custom Field</button>
+          </div>
+
+          <div class="custom-field-builder" id="custom-field-builder" hidden>
+            <input id="cf-edit-id" type="hidden">
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="cf-label">Field Label *</label>
+                <input id="cf-label" type="text" placeholder="e.g., Size, Material, Color">
+              </div>
+              <div class="form-group">
+                <label for="cf-type">Field Type *</label>
+                <select id="cf-type">
+                  <option value="text">Text</option>
+                  <option value="textarea">Textarea</option>
+                  <option value="number">Number</option>
+                  <option value="dropdown">Dropdown</option>
+                  <option value="checkbox">Checkbox</option>
+                  <option value="radio">Radio Buttons</option>
+                  <option value="multiselect">Multi-select</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cf-order">Display Order</label>
+                <input id="cf-order" type="number" min="1" value="1">
+              </div>
+            </div>
+
+            <div class="form-group" id="cf-options-wrap" hidden>
+              <label for="cf-options">Options (comma or newline separated) *</label>
+              <textarea id="cf-options" rows="2" placeholder="e.g., Small, Medium, Large"></textarea>
+            </div>
+
+            <div class="form-group" id="cf-value-wrap">
+              <label id="cf-value-label" for="cf-value-input">Field Value</label>
+              <div id="cf-value-container"></div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="check-pill"><input id="cf-required" type="checkbox"> Required</label>
+              <label class="check-pill"><input id="cf-show-public" type="checkbox" checked> Show on Public Website</label>
+            </div>
+
+            <div class="custom-field-builder-actions">
+              <button class="btn btn-outline btn-xs" id="cf-cancel-btn" type="button">Cancel</button>
+              <button class="btn btn-primary btn-xs" id="cf-save-btn" type="button">Save Field</button>
+            </div>
+          </div>
+
+          <div class="custom-fields-list" id="prod-custom-fields-list"></div>
+        </section>
 
         <div class="modal-footer">
           <button class="btn btn-outline" type="button" data-close-modal="product-modal">Cancel</button>

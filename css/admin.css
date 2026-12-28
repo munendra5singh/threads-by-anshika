@@ -1444,3 +1444,118 @@ h1, h2, h3 {
   color: var(--burgundy);
   border: 1px solid rgba(198, 155, 85, 0.45);
 }
+
+/* Dynamic Custom Product Fields Builder & List */
+.custom-fields-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+
+.custom-fields-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.custom-fields-head strong {
+  display: block;
+  font-size: 14px;
+  color: var(--burgundy);
+}
+
+.custom-fields-head .field-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.custom-field-builder {
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+}
+
+.custom-field-builder-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cf-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.custom-fields-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.custom-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+}
+
+.custom-field-meta {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.custom-field-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.custom-field-title-row strong {
+  font-size: 13.5px;
+  color: var(--burgundy);
+}
+
+.custom-field-val {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.custom-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Admin Featured Feedback 2-Slot Selector */
+.featured-feedback-config-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.featured-feedback-config-head strong {
+  display: block;
+  font-size: 14px;
+  color: var(--burgundy);
+}

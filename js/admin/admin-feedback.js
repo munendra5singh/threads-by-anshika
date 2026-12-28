@@ -33,11 +33,67 @@
     const searchInput = document.getElementById('feedback-search');
     const statusFilter = document.getElementById('feedback-status-filter');
     const ratingFilter = document.getElementById('feedback-rating-filter');
+    const slot1Select = document.getElementById('featured-feedback-slot-1');
+    const slot2Select = document.getElementById('featured-feedback-slot-2');
+    const saveFeaturedBtn = document.getElementById('save-featured-feedback-btn');
     const escape = global.TBA.utils.escapeHtml;
 
     const getFeedbackList = () => ADMIN.state?.feedback || [];
 
+    const populateFeaturedSlots = () => {
+      if (!slot1Select || !slot2Select) return;
+      const approved = getFeedbackList().filter((item) => item && item.status === 'approved');
+      const savedIds = Array.isArray(ADMIN.state?.settings?.featuredFeedbackIds)
+        ? ADMIN.state.settings.featuredFeedbackIds
+        : [];
+
+      const defaultSlot1 =
+        savedIds[0] && approved.some((i) => i.id === savedIds[0])
+          ? savedIds[0]
+          : approved.find((i) => i.featured)?.id || approved[0]?.id || '';
+      const defaultSlot2 =
+        savedIds[1] && approved.some((i) => i.id === savedIds[1])
+          ? savedIds[1]
+          : approved.find((i) => i.featured && i.id !== defaultSlot1)?.id ||
+            approved.find((i) => i.id !== defaultSlot1)?.id ||
+            '';
+
+      const buildOptions = (selectEl, selectedId) => {
+        selectEl.innerHTML = '';
+        if (!approved.length) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'No approved feedback available yet';
+          selectEl.appendChild(opt);
+          selectEl.disabled = true;
+          return;
+        }
+        selectEl.disabled = false;
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Auto / Select approved feedback --';
+        selectEl.appendChild(placeholder);
+
+        approved.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          const author = (item.customerName || '').trim() || 'Anonymous Visitor';
+          const snippet = String(item.message || '').trim().slice(0, 48);
+          opt.textContent = `${item.rating || 5}★ • ${author} — "${snippet}${
+            (item.message || '').length > 48 ? '...' : ''
+          }"`;
+          if (item.id === selectedId) opt.selected = true;
+          selectEl.appendChild(opt);
+        });
+      };
+
+      buildOptions(slot1Select, defaultSlot1);
+      buildOptions(slot2Select, defaultSlot2);
+      if (saveFeaturedBtn) saveFeaturedBtn.disabled = approved.length === 0;
+    };
+
     const renderList = () => {
+      populateFeaturedSlots();
       if (!listEl) return;
 
       const query = (searchInput?.value || '').trim().toLowerCase();
@@ -191,6 +247,41 @@
     searchInput?.addEventListener('input', renderList);
     statusFilter?.addEventListener('change', renderList);
     ratingFilter?.addEventListener('change', renderList);
+
+    saveFeaturedBtn?.addEventListener('click', async () => {
+      const db = global.TBA.firebase.get()?.db;
+      if (!db || !slot1Select || !slot2Select) return;
+
+      const id1 = slot1Select.value.trim();
+      const id2 = slot2Select.value.trim();
+      if (id1 && id2 && id1 === id2) {
+        ADMIN.ui.toast('Please select two different feedback entries for Card 1 and Card 2.', true);
+        return;
+      }
+
+      const featuredFeedbackIds = [id1, id2].filter(Boolean);
+      saveFeaturedBtn.disabled = true;
+      try {
+        await db.collection('websiteSettings').doc('main').set(
+          {
+            featuredFeedbackIds,
+            updatedAt: global.TBA.firebase.serverTimestamp(),
+          },
+          { merge: true }
+        );
+        if (ADMIN.state) {
+          ADMIN.state.settings = {
+            ...(ADMIN.state.settings || {}),
+            featuredFeedbackIds,
+          };
+        }
+        ADMIN.ui.toast('Homepage featured feedback selection saved!');
+      } catch (err) {
+        ADMIN.ui.toast(err.message || 'Could not save featured feedback.', true);
+      } finally {
+        saveFeaturedBtn.disabled = false;
+      }
+    });
 
     return { render: renderList };
   }

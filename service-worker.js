@@ -9,7 +9,7 @@
    - Videos & Submissions  : Network-Only (never cache large .mp4s or POSTs)
    ========================================================================== */
 
-const CACHE_VERSION = 'v1.0.18';
+const CACHE_VERSION = 'v1.0.19';
 const STATIC_CACHE = `tba-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `tba-images-${CACHE_VERSION}`;
 const FONT_CACHE = `tba-fonts-${CACHE_VERSION}`;

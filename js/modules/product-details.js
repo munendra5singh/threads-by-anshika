@@ -28,6 +28,8 @@
     const persMsgEl = document.getElementById('detail-pers-message');
     const persDesignEl = document.getElementById('detail-pers-design');
     const craftListEl = document.getElementById('detail-craft-list');
+    const specsWrapEl = document.getElementById('detail-product-specs');
+    const specsListEl = document.getElementById('detail-specs-list');
     const customOrderBtn = document.getElementById('detail-custom-order-btn');
     const whatsappBtn = document.getElementById('detail-whatsapp-btn');
 
@@ -37,6 +39,122 @@
     let activeImages = [];
     let activeImageIndex = 0;
     let lastTriggerEl = null;
+
+    const renderCustomFields = (product) => {
+      if (!specsWrapEl || !specsListEl) return;
+      specsListEl.innerHTML = '';
+
+      const rawFields = Array.isArray(product?.customFields) ? product.customFields : [];
+      const visibleFields = rawFields
+        .filter((f) => f && f.showOnPublic !== false && String(f.label || '').trim())
+        .sort((a, b) => (Number(a.displayOrder) || 999) - (Number(b.displayOrder) || 999));
+
+      let renderedCount = 0;
+
+      visibleFields.forEach((field) => {
+        const type = field.type || 'text';
+        let displayText = '';
+        let multiValues = null;
+
+        if (type === 'checkbox') {
+          if (field.value === true) {
+            displayText = 'Yes';
+          }
+        } else if (type === 'multiselect') {
+          const arr = Array.isArray(field.value)
+            ? field.value.map((v) => String(v).trim()).filter(Boolean)
+            : [];
+          if (arr.length) multiValues = arr;
+        } else {
+          displayText = String(field.value ?? '').trim();
+        }
+
+        if (!displayText && !multiValues) return;
+
+        const item = document.createElement('div');
+        const isWide =
+          type === 'textarea' ||
+          type === 'multiselect' ||
+          displayText.length > 42 ||
+          displayText.includes('\n');
+        item.className = `detail-spec-item${isWide ? ' is-wide' : ''}`;
+
+        const dt = document.createElement('dt');
+        dt.textContent = String(field.label).trim();
+        item.appendChild(dt);
+
+        const dd = document.createElement('dd');
+        if (multiValues) {
+          const chips = document.createElement('div');
+          chips.className = 'detail-spec-chips';
+          multiValues.forEach((val) => {
+            const chip = document.createElement('span');
+            chip.className = 'detail-spec-chip';
+            chip.textContent = val;
+            chips.appendChild(chip);
+          });
+          dd.appendChild(chips);
+        } else {
+          dd.textContent = displayText;
+        }
+        item.appendChild(dd);
+        specsListEl.appendChild(item);
+        renderedCount++;
+      });
+
+      specsWrapEl.hidden = renderedCount === 0;
+    };
+
+    const updateProductSchema = (product, images) => {
+      if (!product) return;
+      const baseUrl = 'https://munendra5singh.github.io/threads-by-anshika/';
+      const resolveUrl = (src) => {
+        if (!src) return '';
+        if (/^https?:\/\//i.test(src)) return src;
+        return baseUrl + String(src).replace(/^\/+/, '');
+      };
+
+      const schema = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.fullDescription || product.shortDescription || product.name,
+        image: (images || []).map(resolveUrl).filter(Boolean),
+        category: product.categoryLabel || product.category || 'Handmade Keepsakes',
+        brand: {
+          '@type': 'Brand',
+          name: 'Threads by Anshika',
+        },
+        url: `${baseUrl}#product/${encodeURIComponent(product.id)}`,
+      };
+
+      const priceMatch = String(product.price || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+      if (priceMatch) {
+        schema.offers = {
+          '@type': 'Offer',
+          priceCurrency: 'INR',
+          price: priceMatch[1],
+          availability:
+            product.available === false
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+          url: schema.url,
+        };
+      }
+
+      let scriptEl = document.getElementById('dynamic-product-schema');
+      if (!scriptEl) {
+        scriptEl = document.createElement('script');
+        scriptEl.id = 'dynamic-product-schema';
+        scriptEl.type = 'application/ld+json';
+        document.head.appendChild(scriptEl);
+      }
+      scriptEl.textContent = JSON.stringify(schema);
+    };
+
+    const clearProductSchema = () => {
+      document.getElementById('dynamic-product-schema')?.remove();
+    };
 
     const renderPhotoSlide = (index) => {
       if (!activeImages.length) return;
@@ -82,6 +200,8 @@
       if (categoryPill) categoryPill.textContent = product.categoryLabel;
       if (titleEl) titleEl.textContent = product.name;
       if (fullDescEl) fullDescEl.textContent = product.fullDescription;
+      renderCustomFields(product);
+      updateProductSchema(product, activeImages);
 
       if (metaInfoEl) {
         const formattedPrice = utils.formatIndianPrice
@@ -171,6 +291,7 @@
       detailView.classList.remove('is-open');
       detailView.setAttribute('aria-hidden', 'true');
       utils.unlockScroll('product-detail');
+      clearProductSchema();
 
       if (clearHash && global.location.hash.startsWith('#product/')) {
         history.replaceState(null, '', '#creations');

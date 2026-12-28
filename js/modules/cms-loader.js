@@ -66,7 +66,14 @@
       }
     }
 
+    if (Array.isArray(settings.featuredFeedbackIds)) {
+      config.featuredFeedbackIds = settings.featuredFeedbackIds.filter(
+        (id) => typeof id === 'string' && id.trim()
+      );
+    }
+
     TBA.pages?.refresh?.();
+    TBA.pages?.refreshFeaturedFeedback?.();
 
     // Update Hero text & banner images if customized in Admin Panel
     const eyebrowEl = document.querySelector('.hero-eyebrow');

@@ -12,6 +12,8 @@
   const TBA = (global.TBA = global.TBA || {});
   const FEEDBACK_COOLDOWN_KEY = 'tba-feedback-last-submit';
   const FEEDBACK_COOLDOWN_MS = 45 * 1000;
+  let testimonialsFetchSeq = 0;
+  let showcaseFetchSeq = 0;
 
   const RATING_CAPTIONS = {
     1: '1 Star — Needs Improvement',
@@ -233,6 +235,7 @@
 
     const statusNote = document.getElementById('testimonials-status-note');
     const escape = TBA.utils?.escapeHtml || ((v) => String(v ?? ''));
+    const seq = ++testimonialsFetchSeq;
 
     const renderEmpty = (message) => {
       grid.innerHTML = `<div class="subpage-empty-box" style="grid-column: 1 / -1;"><p>${escape(
@@ -251,6 +254,7 @@
       }
 
       const snap = await fb.db.collection('feedback').where('status', '==', 'approved').get();
+      if (seq !== testimonialsFetchSeq) return;
       const approvedItems = snap.docs
         .map((doc) => ({ id: doc.id, ...doc.data() }))
         .filter((item) => item && item.status === 'approved')
@@ -381,14 +385,178 @@
     renderAboutCustomOrdersPage();
   }
 
+  async function initHomepageFeedbackShowcase() {
+    const grid = document.getElementById('feedback-showcase-grid');
+    if (!grid) return;
+
+    const escape = TBA.utils?.escapeHtml || ((v) => String(v ?? ''));
+    const seq = ++showcaseFetchSeq;
+
+    const renderFallback = (message) => {
+      grid.innerHTML = `<div class="subpage-empty-box" style="grid-column: 1 / -1;"><p>${escape(
+        message
+      )}</p></div>`;
+    };
+
+    try {
+      const fb = TBA.firebase && (await TBA.firebase.init({ auth: false }));
+      if (!fb || !fb.db) {
+        renderFallback('Customer reviews will appear here once connected.');
+        return;
+      }
+
+      const snap = await fb.db.collection('feedback').where('status', '==', 'approved').get();
+      if (seq !== showcaseFetchSeq) return;
+      const approved = snap.docs
+        .map((doc) => ({ id: doc.id, ...doc.data() }))
+        .filter((item) => item && item.status === 'approved')
+        .sort((a, b) => {
+          if (Boolean(a.featured) !== Boolean(b.featured)) {
+            return a.featured ? -1 : 1;
+          }
+          const tsA = TBA.utils?.parseTimestampMs ? TBA.utils.parseTimestampMs(a.createdAt) : 0;
+          const tsB = TBA.utils?.parseTimestampMs ? TBA.utils.parseTimestampMs(b.createdAt) : 0;
+          return tsB - tsA;
+        });
+
+      if (!approved.length) {
+        renderFallback('Be the first to share your story with Threads by Anshika.');
+        return;
+      }
+
+      const selectedIds = Array.isArray(global.SITE_CONFIG?.featuredFeedbackIds)
+        ? global.SITE_CONFIG.featuredFeedbackIds
+        : [];
+      const byId = new Map(approved.map((item) => [item.id, item]));
+      const chosen = [];
+
+      selectedIds.forEach((id) => {
+        const match = byId.get(id);
+        if (match && !chosen.some((c) => c.id === match.id) && chosen.length < 2) {
+          chosen.push(match);
+        }
+      });
+
+      approved.forEach((item) => {
+        if (chosen.length < 2 && !chosen.some((c) => c.id === item.id)) {
+          chosen.push(item);
+        }
+      });
+
+      grid.innerHTML = '';
+      chosen.slice(0, 2).forEach((item, idx) => {
+        const rating = Math.max(1, Math.min(5, Math.round(Number(item.rating) || 5)));
+        const authorName = (item.customerName || '').trim() || 'Handmade Keepsake Customer';
+        const dateLabel = formatTestimonialDate(item.createdAt);
+
+        const card = document.createElement('article');
+        card.className = `testimonial-card feedback-showcase-card${
+          idx === 1 ? ' is-secondary-card' : ''
+        }`;
+        card.innerHTML = `
+          <div class="testimonial-top">
+            <span class="testimonial-stars" aria-label="Rated ${rating} out of 5 stars">
+              <span aria-hidden="true">${renderStarString(rating)}</span>
+              <span class="testimonial-rating-num">${rating}/5</span>
+            </span>
+          </div>
+          <p class="testimonial-quote">&ldquo;${escape(item.message || '')}&rdquo;</p>
+          <div class="testimonial-meta">
+            <strong class="testimonial-author">${escape(authorName)}</strong>
+            ${dateLabel ? `<span>${escape(dateLabel)}</span>` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    } catch {
+      renderFallback('Unable to load featured reviews right now.');
+    }
+  }
+
+  function initFeedbackModal() {
+    const modal = document.getElementById('feedback-submit-modal');
+    const openBtn = document.getElementById('open-feedback-modal-btn');
+    if (!modal || !openBtn) return;
+
+    const closeBtn = document.getElementById('feedback-modal-close');
+    const backBtn = document.getElementById('feedback-modal-back');
+    const backdrop = document.getElementById('feedback-modal-backdrop');
+    const nameInput = document.getElementById('feedback-name');
+
+    const openModal = () => {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      TBA.utils?.lockScroll?.('feedback-modal');
+      nameInput?.focus();
+    };
+
+    const closeModal = () => {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      TBA.utils?.unlockScroll?.('feedback-modal');
+      openBtn.focus();
+    };
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    backBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+  }
+
+  function initAllFeedbackModal() {
+    const modal = document.getElementById('all-feedback-modal');
+    const openBtn = document.getElementById('open-all-feedback-modal-btn');
+    if (!modal || !openBtn) return;
+
+    const closeBtn = document.getElementById('all-feedback-modal-close');
+    const backdrop = document.getElementById('all-feedback-modal-backdrop');
+    const bodyEl = modal.querySelector('.all-feedback-modal-body');
+
+    const openModal = () => {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      TBA.utils?.lockScroll?.('all-feedback-modal');
+      if (bodyEl) bodyEl.scrollTop = 0;
+      initTestimonialsPage();
+      closeBtn?.focus();
+    };
+
+    const closeModal = () => {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      TBA.utils?.unlockScroll?.('all-feedback-modal');
+      openBtn.focus();
+    };
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+  }
+
   function initPages() {
     initFeedbackPage();
     initTestimonialsPage();
+    initHomepageFeedbackShowcase();
+    initFeedbackModal();
+    initAllFeedbackModal();
     refreshDynamicPageSections();
   }
 
   TBA.pages = {
     init: initPages,
     refresh: refreshDynamicPageSections,
+    refreshFeaturedFeedback: initHomepageFeedbackShowcase,
   };
 })(window);

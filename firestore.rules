@@ -54,9 +54,17 @@ service cloud.firestore {
         && isValidString(request.resource.data.name, 1, 140)
         && isValidString(request.resource.data.category, 1, 60)
         && request.resource.data.status in ['published', 'draft']
-        && request.resource.data.visible is bool;
+        && request.resource.data.visible is bool
+        && (!('customFields' in request.resource.data) || request.resource.data.customFields is list);
 
       allow delete: if isAdmin();
+
+      // Admin-only custom field definitions & hidden/internal field values.
+      // Public visitors cannot read this subcollection; only fields marked
+      // showOnPublic == true are synced to the parent product document.
+      match /adminData/{docId} {
+        allow read, write: if isAdmin();
+      }
     }
 
     // Product Categories
