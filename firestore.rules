@@ -38,6 +38,31 @@ service cloud.firestore {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
+    function isValidFeedbackPayload() {
+      let data = request.resource.data;
+      let allowedKeys = [
+        'customerName',
+        'rating',
+        'message',
+        'status',
+        'featured',
+        'source',
+        'createdAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.customerName is string
+        && data.customerName.size() <= 80
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && isValidString(data.message, 5, 1200)
+        && data.status == 'pending'
+        && data.featured == false
+        && data.source == 'website-feedback'
+        && data.createdAt == request.time;
+    }
+
     // Trusted Admin Role Registry (managed ONLY in Firebase Console)
     // Self-registration or client-side admin creation is strictly blocked.
     match /admins/{uid} {
@@ -55,7 +80,11 @@ service cloud.firestore {
         && isValidString(request.resource.data.category, 1, 60)
         && request.resource.data.status in ['published', 'draft']
         && request.resource.data.visible is bool
-        && (!('customFields' in request.resource.data) || request.resource.data.customFields is list);
+        && (!('id' in request.resource.data) || isValidString(request.resource.data.id, 1, 140))
+        && (!('customFields' in request.resource.data)
+            || (request.resource.data.customFields is list && request.resource.data.customFields.size() <= 50))
+        && !('adminCustomFields' in request.resource.data)
+        && !('privateFields' in request.resource.data);
 
       allow delete: if isAdmin();
 
@@ -63,7 +92,11 @@ service cloud.firestore {
       // Public visitors cannot read this subcollection; only fields marked
       // showOnPublic == true are synced to the parent product document.
       match /adminData/{docId} {
-        allow read, write: if isAdmin();
+        allow read, delete: if isAdmin();
+        allow create, update: if isAdmin()
+          && docId == 'customFields'
+          && request.resource.data.fields is list
+          && request.resource.data.fields.size() <= 50;
       }
     }
 
@@ -73,6 +106,7 @@ service cloud.firestore {
 
       allow create, update: if isAdmin()
         && isValidString(request.resource.data.id, 1, 60)
+        && request.resource.data.id == categoryId
         && isValidString(request.resource.data.label, 1, 80)
         && request.resource.data.visible is bool;
 
@@ -85,15 +119,40 @@ service cloud.firestore {
 
       allow create, update: if isAdmin()
         && isValidString(request.resource.data.src, 1, 450000)
-        && request.resource.data.visible is bool;
+        && request.resource.data.visible is bool
+        && (!('type' in request.resource.data) || request.resource.data.type in ['image', 'video']);
 
       allow delete: if isAdmin();
+    }
+
+    function hasValidFeaturedFeedbackIds(ids) {
+      return ids is list
+        && ids.size() <= 2
+        && (ids.size() < 1 || (
+          ids[0] is string
+          && exists(/databases/$(database)/documents/feedback/$(ids[0]))
+          && get(/databases/$(database)/documents/feedback/$(ids[0])).data.status == 'approved'
+        ))
+        && (ids.size() < 2 || (
+          ids[1] is string
+          && ids[1] != ids[0]
+          && exists(/databases/$(database)/documents/feedback/$(ids[1]))
+          && get(/databases/$(database)/documents/feedback/$(ids[1])).data.status == 'approved'
+        ));
     }
 
     // Public Website Content & Settings (Hero, Announcements, Contacts, Socials, FAQs, Shipping)
     match /websiteSettings/{docId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create: if isAdmin()
+        && docId == 'main'
+        && (!('featuredFeedbackIds' in request.resource.data)
+            || hasValidFeaturedFeedbackIds(request.resource.data.featuredFeedbackIds));
+      allow update: if isAdmin()
+        && docId == 'main'
+        && (!('featuredFeedbackIds' in request.resource.data.diff(resource.data).affectedKeys())
+            || hasValidFeaturedFeedbackIds(request.resource.data.featuredFeedbackIds));
+      allow delete: if isAdmin() && docId == 'main';
     }
 
     // Customer Feedback & Testimonials
@@ -102,29 +161,14 @@ service cloud.firestore {
     match /feedback/{feedbackId} {
       allow read: if isAdmin() || resource.data.status == 'approved';
 
-      allow create: if request.resource.data.keys().hasOnly([
-          'customerName',
-          'rating',
-          'message',
-          'status',
-          'featured',
-          'source',
-          'createdAt'
-        ])
-        && request.resource.data.customerName is string
-        && request.resource.data.customerName.size() <= 80
-        && request.resource.data.rating is int
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5
-        && isValidString(request.resource.data.message, 5, 1200)
-        && request.resource.data.status == 'pending'
-        && request.resource.data.featured == false
-        && request.resource.data.source == 'website-feedback'
-        && request.resource.data.createdAt == request.time;
+      allow create: if isValidFeedbackPayload();
 
       allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'featured', 'updatedAt'])
         && request.resource.data.status in ['pending', 'approved', 'rejected']
-        && request.resource.data.featured is bool;
+        && request.resource.data.featured is bool
+        && (request.resource.data.featured == false || request.resource.data.status == 'approved')
+        && request.resource.data.updatedAt == request.time;
 
       allow delete: if isAdmin();
     }
